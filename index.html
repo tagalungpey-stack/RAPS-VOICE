@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>RAPS VOICE</title>
+<meta name="theme-color" content="#05070f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="noise"></div>
+
+<!-- ============ LOBBY ============ -->
+<main id="lobby" class="screen show">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/>
+        <path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>
+      </svg>
+    </div>
+    <h1>RAPS <span>VOICE</span></h1>
+    <p class="tag">Ruang suara langsung. Tanpa daftar, tanpa ribet.</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl">Nama kamu</label>
+    <input id="inName" class="inp" maxlength="16" placeholder="misal: Pey" autocomplete="off">
+
+    <div class="row2">
+      <button id="btnCreate" class="btn primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Buat Room
+      </button>
+      <button id="btnJoinMode" class="btn ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        Gabung
+      </button>
+    </div>
+
+    <div id="joinBox" class="joinbox hidden">
+      <input id="inCode" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off">
+      <button id="btnJoin" class="btn primary">Masuk</button>
+    </div>
+
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <p class="hint">Suara dikirim langsung antar perangkat (peer to peer). Gunakan headset untuk hasil terbaik.</p>
+</main>
+
+<!-- ============ ROOM ============ -->
+<main id="room" class="screen">
+  <header class="top">
+    <button id="btnLeave" class="icon" aria-label="Keluar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="topmid">
+      <b id="roomTitle">ROOM</b>
+      <button id="btnCode" class="codepill"><span id="roomCode">------</span> <em>salin</em></button>
+    </div>
+    <button id="btnChat" class="icon" aria-label="Chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6a8 8 0 0 1 8-11h2a8 8 0 0 1 8 8z"/></svg>
+      <span id="chatDot" class="dot hidden"></span>
+    </button>
+  </header>
+
+  <section class="stage">
+    <div id="grid" class="grid"></div>
+    <p id="alone" class="alone">Kamu sendirian di room ini. Bagikan kode di atas agar teman bisa masuk.</p>
+  </section>
+
+  <footer class="dock">
+    <button id="btnMic" class="mic on" aria-label="Mikrofon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+    </button>
+    <div class="meter"><i id="meterFill"></i></div>
+    <span id="status" class="status">menyiapkan...</span>
+  </footer>
+
+  <!-- chat panel -->
+  <aside id="chatPanel" class="chatpanel">
+    <div class="chattop">
+      <b>Chat</b>
+      <button id="btnChatClose" class="icon small">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="chatList" class="chatlist"></div>
+    <form id="chatForm" class="chatform">
+      <input id="chatInput" class="inp" placeholder="Tulis pesan..." maxlength="200" autocomplete="off">
+      <button class="btn primary send" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
