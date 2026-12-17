@@ -16,6 +16,8 @@ const roster={};         // peerId -> {name, mic, host}
 const analysers={};      // peerId -> {an, data}
 let meterRAF=null, hostConn=null;
 
+function rvtUid(){ try{ return localStorage.getItem('rv_uid')||''; }catch(e){ return ''; } }
+
 /* ---------- util ---------- */
 const rid=n=>{let s='';const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let i=0;i<n;i++)s+=c[(Math.random()*c.length)|0];return s;};
 const initials=n=>{n=(n||'?').trim();const p=n.split(/\s+/);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase();};
@@ -188,11 +190,12 @@ function openRoom(code,name,host){
 
   /* host menerima tamu */
   peer.on('connection',conn=>{
+    if(window.RVTools&&RVTools.isLocked()){ try{ conn.on('open',()=>{ conn.send({t:'locked'}); setTimeout(()=>conn.close(),300); }); }catch(e){} return; }
     const maxP=(DEV.cfg&&DEV.cfg.app&&DEV.cfg.app.maxPeserta)||8;
     if(Object.keys(roster).length>=maxP){ try{ conn.on('open',()=>{ conn.send({t:'full'}); setTimeout(()=>conn.close(),300); }); }catch(e){} return; }
     dataConns[conn.peer]=conn;
     conn.on('data',d=>onData(conn.peer,d));
-    conn.on('open',()=>{ broadcastRoster(); });
+    conn.on('open',()=>{ broadcastRoster(); if(window.RVTools) RVTools.sendInfo(conn.peer); });
     conn.on('close',()=>dropPeer(conn.peer));
     conn.on('error',()=>dropPeer(conn.peer));
   });
@@ -217,7 +220,7 @@ function connectToHost(){
   dataConns[target]=hostConn;
   hostConn.on('open',()=>{
     status('tersambung');
-    hostConn.send({t:'hello',name:myName});
+    hostConn.send({t:'hello',name:myName,uid:rvtUid()});
   });
   hostConn.on('data',d=>onData(target,d));
   hostConn.on('close',()=>{ status('koneksi terputus'); dropPeer(target); });
@@ -227,8 +230,9 @@ function connectToHost(){
 /* ---------- protokol data ---------- */
 function onData(from,d){
   if(!d||typeof d!=='object') return;
+  if(window.RVTools&&RVTools.onData(from,d)) return;
   if(d.t==='hello'&&isHost){
-    roster[from]={name:(d.name||'Tamu').slice(0,16),mic:true,host:false};
+    roster[from]={name:(d.name||'Tamu').slice(0,16),mic:true,host:false,uid:d.uid||''};
     renderRoster();
     broadcastRoster();
     pushChat({who:'sistem',text:(roster[from].name+' masuk room'),ts:Date.now(),sys:true});
@@ -268,7 +272,7 @@ function onData(from,d){
 function broadcastRoster(){
   if(!isHost) return;
   const ids=Object.keys(roster);
-  const info={}; ids.forEach(id=>info[id]={name:roster[id].name,mic:roster[id].mic,host:!!roster[id].host,seat:seatMap[id]});
+  const info={}; ids.forEach(id=>info[id]={name:roster[id].name,mic:roster[id].mic,host:!!roster[id].host,seat:seatMap[id],uid:roster[id].uid||''});
   Object.keys(dataConns).forEach(id=>{
     const c=dataConns[id];
     if(c&&c.open) try{c.send({t:'roster',ids,info});}catch(e){}
@@ -721,5 +725,18 @@ if(savedName){ $('inName').value=savedName; }
     const feed=$('chatList'); if(!feed) return;
     feed.classList.toggle('talk-only', b.dataset.rt==='talk');
   }));
+  window.RV={
+    get roster(){return roster;},
+    get dataConns(){return dataConns;},
+    get myId(){return myId;},
+    get myName(){return myName;},
+    get isHost(){return isHost;},
+    get roomCode(){return roomCode;},
+    get seatMap(){return seatMap;},
+    get hostConn(){return hostConn;},
+    get uid(){ return rvtUid(); },
+    pushChat, broadcastRoster, setMic, leaveRoom, openRoom,
+    renderRoster(){ renderRoster(); }
+  };
 })();
 })();
