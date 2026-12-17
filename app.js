@@ -462,6 +462,89 @@ function renderRecent(){
 loadProfile();
 renderRecent();
 
+/* ================= KONFIG DEVELOPER (dari panel) ================= */
+const DEV={cfg:null};
+const DEV_DEFAULT={
+  app:{nama:'RAPS VOICE',versi:'1.0.0',maintenance:false,pesanMaintenance:'Sedang perawatan, coba lagi nanti.',
+       maxPeserta:8,fiturChat:true,fiturRiwayat:true},
+  banners:[],
+  vip:[],
+  frames:[],
+  admins:[],
+  users:[]
+};
+function devMerge(base,over){
+  const o=JSON.parse(JSON.stringify(base));
+  if(!over||typeof over!=='object') return o;
+  Object.keys(over).forEach(k=>{
+    if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&over[k]&&typeof over[k]==='object') o[k]=Object.assign(o[k],over[k]);
+    else o[k]=over[k];
+  });
+  return o;
+}
+async function loadDevConfig(){
+  let remote=null;
+  try{
+    const r=await fetch('config.json?ts='+Date.now(),{cache:'no-store'});
+    if(r.ok) remote=await r.json();
+  }catch(e){}
+  let local=null;
+  try{ local=JSON.parse(localStorage.getItem('rvdev_cfg')||'null'); }catch(e){}
+  DEV.cfg=devMerge(DEV_DEFAULT,devMerge(remote||{},local||{}));
+  applyDevConfig();
+}
+function applyDevConfig(){
+  const c=DEV.cfg; if(!c) return;
+  // maintenance
+  let mb=document.getElementById('maintBar');
+  if(c.app.maintenance){
+    if(!mb){ mb=document.createElement('div'); mb.id='maintBar'; mb.className='maint'; document.body.appendChild(mb); }
+    mb.textContent=c.app.pesanMaintenance||'Sedang perawatan.';
+  }else if(mb) mb.remove();
+  // fitur
+  const chatBtn=document.getElementById('btnChat'); if(chatBtn) chatBtn.style.display=c.app.fiturChat?'':'none';
+  const recent=document.getElementById('recentList'); if(recent){ recent.previousElementSibling.style.display=c.app.fiturRiwayat?'':'none'; recent.style.display=c.app.fiturRiwayat?'':'none'; }
+  renderBanner();
+  // id & vip
+  const uid=localStorage.getItem('rv_uid');
+  const me=(c.users||[]).find(u=>u.id===uid);
+  const nmEl=document.getElementById('meName');
+  if(me&&nmEl){
+    let extra='';
+    if(me.vip) extra+=' <span class="tagv">VIP</span>';
+    if(me.role&&me.role!=='user') extra+=' <span class="tagr">'+esc(String(me.role).toUpperCase())+'</span>';
+    nmEl.innerHTML=esc(localStorage.getItem('rv_name')||'RAPS')+' <span class="gender">&#9794;</span>'+extra;
+    const st=document.getElementById('stFollow'); // koin
+  }
+}
+function renderBanner(){
+  const c=DEV.cfg; if(!c) return;
+  const body=document.querySelector('#tabMe .body'); if(!body) return;
+  let box=document.getElementById('bannerBox');
+  const act=(c.banners||[]).filter(b=>b.aktif!==false&&b.img);
+  if(!act.length){ if(box) box.remove(); return; }
+  if(!box){ box=document.createElement('div'); box.id='bannerBox'; box.className='bnr'; body.insertBefore(box,body.firstChild); }
+  box.innerHTML='<div class="bnr-track">'+act.map(b=>'<a class="bnr-i" '+(b.link?'href="'+esc(b.link)+'" target="_blank" rel="noopener"':'')+'><img src="'+esc(b.img)+'" alt="'+esc(b.judul||'')+'"></a>').join('')+'</div>';
+  let i=0; clearInterval(renderBanner._t);
+  if(act.length>1){
+    renderBanner._t=setInterval(()=>{ i=(i+1)%act.length; box.firstChild.style.transform='translateX(-'+(i*100)+'%)'; },3800);
+  }
+}
+/* daftarkan pengguna ke registri lokal agar tampil di panel (perangkat yang sama) */
+function registerSelf(){
+  try{
+    const uid=localStorage.getItem('rv_uid'); if(!uid) return;
+    const list=JSON.parse(localStorage.getItem('rvdev_seen')||'[]');
+    const nm=localStorage.getItem('rv_name')||'Tamu';
+    const f=list.find(u=>u.id===uid);
+    if(f){ f.nama=nm; f.last=Date.now(); } else list.push({id:uid,nama:nm,first:Date.now(),last:Date.now()});
+    localStorage.setItem('rvdev_seen',JSON.stringify(list.slice(-300)));
+  }catch(e){}
+}
+loadDevConfig();
+registerSelf();
+const bd=document.getElementById('btnDev'); if(bd) bd.onclick=()=>{ location.href='dev/'; };
+
 window.addEventListener('beforeunload',()=>{ try{ if(peer) peer.destroy(); }catch(e){} });
 
 /* nama tersimpan */

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAPS VOICE - Panel Developer</title>
+<meta name="theme-color" content="#1a0a2e">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dev.css?v=1">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main id="login" class="login">
+  <div class="lcard">
+    <div class="lg">&#128274;</div>
+    <h1>Panel Developer</h1>
+    <p>RAPS VOICE &middot; khusus pemilik</p>
+    <input id="pin" class="inp" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN developer">
+    <button id="btnLogin" class="btn gold">Masuk</button>
+    <p id="lmsg" class="lmsg"></p>
+    <small id="lhint"></small>
+  </div>
+</main>
+
+<!-- ============ PANEL ============ -->
+<div id="shell" class="shell hidden">
+  <aside class="side" id="side">
+    <div class="sbrand"><span class="sdot"></span><b>RAPS VOICE</b><em>DEV</em></div>
+    <nav>
+      <button class="nv active" data-p="dash"><i>&#9632;</i>Dashboard</button>
+      <button class="nv" data-p="users"><i>&#9786;</i>Pengguna</button>
+      <button class="nv" data-p="vip"><i>&#9733;</i>VIP</button>
+      <button class="nv" data-p="frames"><i>&#9673;</i>Bingkai</button>
+      <button class="nv" data-p="staff"><i>&#9874;</i>Admin &amp; Manager</button>
+      <button class="nv" data-p="banner"><i>&#9636;</i>Banner</button>
+      <button class="nv" data-p="app"><i>&#9881;</i>Aplikasi</button>
+      <button class="nv" data-p="publish"><i>&#10138;</i>Publikasi</button>
+    </nav>
+    <button id="btnLogout" class="nv out"><i>&#8617;</i>Keluar</button>
+  </aside>
+
+  <section class="main">
+    <header class="bar">
+      <button id="btnMenu" class="menu">&#9776;</button>
+      <h2 id="ptitle">Dashboard</h2>
+      <span id="saved" class="saved">tersimpan</span>
+    </header>
+
+    <!-- DASHBOARD -->
+    <div class="pg show" id="pg-dash">
+      <div class="stats">
+        <div class="sc"><span>Pengguna</span><b id="dUsers">0</b></div>
+        <div class="sc"><span>VIP aktif</span><b id="dVip">0</b></div>
+        <div class="sc"><span>Staf</span><b id="dStaff">0</b></div>
+        <div class="sc"><span>Banner aktif</span><b id="dBanner">0</b></div>
+      </div>
+      <div class="panel">
+        <h3>Status aplikasi</h3>
+        <div class="kv"><span>Versi</span><b id="dVer">-</b></div>
+        <div class="kv"><span>Mode perawatan</span><b id="dMaint">-</b></div>
+        <div class="kv"><span>Maks peserta</span><b id="dMax">-</b></div>
+        <div class="kv"><span>Terakhir diubah</span><b id="dLast">-</b></div>
+      </div>
+      <div class="panel note">
+        <b>Cara kerja</b>
+        <p>Ubah data di panel ini, lalu buka tab <b>Publikasi</b> dan unduh <code>config.json</code> untuk diunggah ke repo agar berlaku untuk semua pengguna. Di perangkat ini perubahan langsung aktif sebagai pratinjau.</p>
+      </div>
+    </div>
+
+    <!-- PENGGUNA -->
+    <div class="pg" id="pg-users">
+      <div class="panel">
+        <h3>Tambah / ubah pengguna</h3>
+        <div class="fgrid">
+          <input id="uId" class="inp" placeholder="ID pengguna (8 digit)">
+          <input id="uNama" class="inp" placeholder="Nama">
+          <input id="uCoin" class="inp" type="number" placeholder="Coin">
+          <select id="uRole" class="inp">
+            <option value="user">User</option><option value="seller">Coin Seller</option>
+            <option value="manager">Manager</option><option value="admin">Admin</option>
+          </select>
+          <select id="uFrame" class="inp"><option value="">Tanpa bingkai</option></select>
+          <label class="chk"><input type="checkbox" id="uVip"> VIP</label>
+        </div>
+        <button id="btnUserSave" class="btn gold">Simpan pengguna</button>
+      </div>
+      <div class="panel">
+        <h3>Daftar pengguna <small id="uCount"></small></h3>
+        <button id="btnImportSeen" class="btn ghost small">Impor pengguna terlihat di perangkat ini</button>
+        <div id="uList" class="list"></div>
+      </div>
+    </div>
+
+    <!-- VIP -->
+    <div class="pg" id="pg-vip">
+      <div class="panel">
+        <h3>Tambah VIP</h3>
+        <div class="fgrid">
+          <input id="vId" class="inp" placeholder="ID pengguna">
+          <select id="vLevel" class="inp">
+            <option value="VIP">VIP</option><option value="SVIP">SVIP</option>
+          </select>
+          <input id="vHari" class="inp" type="number" placeholder="Durasi (hari)" value="30">
+        </div>
+        <button id="btnVipSave" class="btn gold">Aktifkan VIP</button>
+      </div>
+      <div class="panel"><h3>VIP aktif</h3><div id="vList" class="list"></div></div>
+    </div>
+
+    <!-- BINGKAI -->
+    <div class="pg" id="pg-frames">
+      <div class="panel">
+        <h3>Tambah bingkai</h3>
+        <div class="fgrid">
+          <input id="fNama" class="inp" placeholder="Nama bingkai">
+          <input id="fHarga" class="inp" type="number" placeholder="Harga coin">
+          <input id="fWarna" class="inp" type="color" value="#f5c05a">
+        </div>
+        <button id="btnFrameSave" class="btn gold">Simpan bingkai</button>
+      </div>
+      <div class="panel"><h3>Katalog bingkai</h3><div id="fList" class="list"></div></div>
+    </div>
+
+    <!-- STAF -->
+    <div class="pg" id="pg-staff">
+      <div class="panel">
+        <h3>Tambah admin / manager</h3>
+        <div class="fgrid">
+          <input id="aNama" class="inp" placeholder="Nama">
+          <input id="aId" class="inp" placeholder="ID pengguna">
+          <select id="aRole" class="inp"><option value="admin">Admin</option><option value="manager">Manager</option><option value="seller">Coin Seller</option></select>
+        </div>
+        <button id="btnStaffSave" class="btn gold">Tambah staf</button>
+      </div>
+      <div class="panel"><h3>Daftar staf</h3><div id="aList" class="list"></div></div>
+    </div>
+
+    <!-- BANNER -->
+    <div class="pg" id="pg-banner">
+      <div class="panel">
+        <h3>Unggah banner <small>rasio 1:3</small></h3>
+        <input id="bJudul" class="inp" placeholder="Judul banner">
+        <input id="bLink" class="inp" placeholder="Tautan (opsional, https://...)">
+        <label class="drop" for="bFile"><span id="bDropTxt">Pilih gambar (otomatis dipotong rasio 1:3)</span></label>
+        <input id="bFile" type="file" accept="image/*" hidden>
+        <div id="bPrev" class="bprev hidden"></div>
+        <button id="btnBannerSave" class="btn gold">Simpan banner</button>
+        <small class="dim">Gambar disimpan di berkas <code>banners/</code> pada repo saat publikasi, tanpa Firebase Storage.</small>
+      </div>
+      <div class="panel"><h3>Banner</h3><div id="bList" class="list"></div></div>
+    </div>
+
+    <!-- APLIKASI -->
+    <div class="pg" id="pg-app">
+      <div class="panel">
+        <h3>Pengaturan aplikasi</h3>
+        <label class="lbl">Versi</label><input id="sVer" class="inp">
+        <label class="lbl">Maksimum peserta per room</label><input id="sMax" class="inp" type="number" min="2" max="12">
+        <label class="chk"><input type="checkbox" id="sChat"> Aktifkan chat room</label>
+        <label class="chk"><input type="checkbox" id="sRiw"> Tampilkan riwayat room</label>
+        <label class="chk"><input type="checkbox" id="sMaint"> Mode perawatan</label>
+        <label class="lbl">Pesan perawatan</label><input id="sMsg" class="inp">
+        <button id="btnAppSave" class="btn gold">Simpan pengaturan</button>
+      </div>
+      <div class="panel dangerz">
+        <h3>Zona hati-hati</h3>
+        <button id="btnReset" class="btn danger">Reset semua data panel di perangkat ini</button>
+      </div>
+    </div>
+
+    <!-- PUBLIKASI -->
+    <div class="pg" id="pg-publish">
+      <div class="panel">
+        <h3>Publikasi ke semua pengguna</h3>
+        <p class="dim">Berkas <code>config.json</code> dibaca aplikasi setiap dibuka. Unduh, lalu unggah ke repo <code>RAPS-VOICE</code> (akar repo) lewat GitHub.</p>
+        <button id="btnDownload" class="btn gold">Unduh config.json</button>
+        <button id="btnCopy" class="btn ghost">Salin JSON</button>
+        <textarea id="jsonOut" class="jsonout" readonly></textarea>
+      </div>
+      <div class="panel">
+        <h3>Impor</h3>
+        <textarea id="jsonIn" class="jsonout" placeholder="Tempel config.json di sini"></textarea>
+        <button id="btnImport" class="btn ghost">Impor konfigurasi</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="dev.js?v=1"></script>
+</body>
+</html>

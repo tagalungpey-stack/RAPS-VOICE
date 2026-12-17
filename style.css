@@ -277,3 +277,14 @@ body{
 .bubble .who{display:block;font-size:10px;color:#ffdf8f;font-weight:700;margin-bottom:3px}
 .chatform{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:10px}
 .btn.send{padding:12px 15px;border-radius:14px}
+
+/* ---------- dari konfigurasi developer ---------- */
+.maint{position:fixed;top:0;left:0;right:0;z-index:90;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;text-align:center;
+  font-size:12px;font-weight:700;color:#3a1d00;background:linear-gradient(90deg,#ffe9a8,#f5c05a,#ffe9a8)}
+.tagv,.tagr{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.6px;vertical-align:3px}
+.tagv{color:#3a1d00;background:linear-gradient(135deg,#ffe9a8,#f5c05a)}
+.tagr{color:#fff;background:linear-gradient(135deg,#e0457b,#8a1b5f)}
+.bnr{overflow:hidden;border-radius:22px;box-shadow:0 14px 28px -18px #000;border:1px solid rgba(255,255,255,.08)}
+.bnr-track{display:flex;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.bnr-i{flex:0 0 100%;display:block;aspect-ratio:3/1}
+.bnr-i img{width:100%;height:100%;object-fit:cover;display:block}

@@ -1,0 +1,16 @@
+{
+  "app": {
+    "nama": "RAPS VOICE",
+    "versi": "1.0.0",
+    "maintenance": false,
+    "pesanMaintenance": "Sedang perawatan, coba lagi nanti.",
+    "maxPeserta": 8,
+    "fiturChat": true,
+    "fiturRiwayat": true
+  },
+  "banners": [],
+  "vip": [],
+  "frames": [],
+  "admins": [],
+  "users": []
+}
