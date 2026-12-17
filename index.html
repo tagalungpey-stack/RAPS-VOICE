@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="app">
@@ -259,32 +259,117 @@
 <!-- ================= LAYAR ROOM SUARA ================= -->
 <main id="room" class="roomscreen">
   <div class="room-bg"></div>
-  <header class="top">
-    <button id="btnLeave" class="icon" aria-label="Keluar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  <div class="room-shade"></div>
+
+  <header class="rt-top">
+    <button id="btnLeave" class="rt-back" aria-label="Keluar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <div class="topmid">
-      <b id="roomTitle">ROOM</b>
-      <button id="btnCode" class="codepill"><span id="roomCode">------</span> <em>salin link</em></button>
+    <div class="rt-info">
+      <div class="rt-cover" id="rtCover">R</div>
+      <div class="rt-tx">
+        <b id="roomTitle">ROOM</b>
+        <span>ID:<em id="roomCode">------</em></span>
+      </div>
+      <span class="rt-heart">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 5 6.2 5c2 0 3.2 1 3.8 2 .6-1 1.8-2 3.8-2C17 5 19.100 8.200 17.600 11.700 15.500 16.400 12 21 12 21z"/></svg>
+      </span>
     </div>
-    <button id="btnChat" class="icon" aria-label="Chat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6a8 8 0 0 1 8-11h2a8 8 0 0 1 8 8z"/></svg>
-      <span id="chatDot" class="dot hidden"></span>
-    </button>
+    <div class="rt-acts">
+      <button class="rt-ic" id="rtFlag" aria-label="Laporkan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+      </button>
+      <button id="btnCode" class="rt-ic" aria-label="Bagikan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </button>
+      <button id="rtPower" class="rt-ic" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.200 0"/></svg>
+      </button>
+    </div>
   </header>
 
-  <section class="stage">
-    <div id="grid" class="grid"></div>
-    <p id="alone" class="alone">Kamu sendirian di room ini. Ketuk kode di atas untuk menyalin link undangan.</p>
+  <div class="rt-sub">
+    <button class="rt-chip sq" id="rtTask" aria-label="Tugas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.500 11h7M8.500 15h5"/></svg>
+    </button>
+    <div class="rt-rank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h10v3a5 5 0 0 1-4 4.900V15h3v2H8v-2h3v-3.100A5 5 0 0 1 7 7z"/><path d="M5 5h2v3a3 3 0 0 1-2-2zM19 5h-2v3a3 3 0 0 0 2-2z" opacity=".7"/><rect x="8" y="18" width="8" height="2" rx="1"/></svg>
+      <span>Tak peringkat</span>
+    </div>
+    <span class="rt-sp"></span>
+    <div class="rt-viewers"><i></i><b id="rtCount">1</b></div>
+  </div>
+
+  <section class="seats" id="grid"></section>
+
+  <div class="rt-tabs">
+    <button class="rt-tab active" data-rt="all">Semua</button>
+    <button class="rt-tab" data-rt="talk">obrolan</button>
+    <i class="rt-pull"></i>
+  </div>
+
+  <section id="chatList" class="rt-feed">
+    <div class="rt-quest">
+      <span class="rt-quest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></svg></span>
+      <div><b>Pasang pengumuman room 20 menit</b><span class="rt-coin"><i></i>+16200</span></div>
+    </div>
+    <div class="rt-note">
+      <b>Pengumuman Resmi:</b> RAPS VOICE mempromosikan ngobrol dan berteman yang beradab. Jika nama kamar, sampul, konten, atau komentar mengandung vulgar, godaan, politik dan sejenisnya, kamu akan dihukum. Waspadai penipuan top up, lindungi keamanan properti, dan hindari kerugian.
+    </div>
+    <div class="rt-row">
+      <span>Beri tahu fans untuk masuk kamar biar lebih populer</span>
+      <button class="rt-flagbtn" id="rtInvite" aria-label="Undang">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h2v1h11l-2 4 2 4H7v8z"/></svg>
+      </button>
+    </div>
+    <div class="rt-join"><b id="rtJoinName">RAPS</b> Masuk kamar</div>
+    <div class="rt-row">
+      <span>Topik yang dibagikan kepada semua orang</span>
+      <button class="rt-flagbtn" id="rtTopic" aria-label="Tulis topik">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13 7l4 4"/></svg>
+      </button>
+    </div>
   </section>
 
-  <footer class="dock">
-    <button id="btnMic" class="mic on" aria-label="Mikrofon">
+  <aside class="rt-side">
+    <button class="rt-gift" id="rtGiftBox">
+      <svg viewBox="0 0 48 48"><rect x="7" y="20" width="34" height="22" rx="3" fill="#c8202e"/><rect x="5" y="14" width="38" height="9" rx="3" fill="#e23a45"/><rect x="21" y="14" width="6" height="28" fill="#f5c05a"/><path d="M24 14c-6-9-14-4-9 0zM24 14c6-9 14-4 9 0z" fill="#f5c05a"/></svg>
+      <em>Terima</em>
+    </button>
+    <button class="rt-rocket" id="rtRocket">
+      <svg viewBox="0 0 48 48"><path d="M24 4c7 6 9 16 7 26H17c-2-10 0-20 7-26z" fill="#e9eefc"/><circle cx="24" cy="18" r="4" fill="#3f6fd8"/><path d="M17 30l-6 8 8-3zM31 30l6 8-8-3z" fill="#f5c05a"/><path d="M20 32h8l-4 11z" fill="#ff8a3d"/></svg>
+      <em>0%</em>
+    </button>
+    <div class="rt-treasure">
+      <span class="rt-tcount">4</span>
+      <svg viewBox="0 0 64 64"><path d="M6 44l8-14 12-4 12 4 12-4 8 14z" fill="#e0b055"/><circle cx="22" cy="36" r="5" fill="#3dd6a0"/><circle cx="40" cy="34" r="4" fill="#e23a45"/><circle cx="31" cy="42" r="4" fill="#59a8ff"/></svg>
+    </div>
+    <div class="rt-promo" id="rtPromo"><b>Koin</b><b>Banyak</b></div>
+  </aside>
+
+  <footer class="rt-bar">
+    <button id="btnChat" class="rt-bic" aria-label="Chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><circle cx="8.500" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15.500" cy="12" r="1" fill="currentColor"/></svg>
+      <span id="chatDot" class="dot hidden"></span>
+    </button>
+    <button id="btnMic" class="rt-mic on" aria-label="Mikrofon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
     </button>
-    <div class="meter"><i id="meterFill"></i></div>
-    <span id="status" class="status">menyiapkan...</span>
+    <button class="rt-gamebtn" id="rtGame" aria-label="Game">
+      <svg viewBox="0 0 48 32"><path d="M10 6h28c5 0 8 6 9 14l1 5c.5 4-4 5-6 2l-4-5H10l-4 5c-2 3-6.500 2-6-2l1-5C2 12 5 6 10 6z" fill="#e0b055"/><circle cx="14" cy="15" r="4" fill="#7a5522"/><circle cx="34" cy="12" r="2" fill="#3dd6a0"/><circle cx="39" cy="16" r="2" fill="#e23a45"/></svg>
+    </button>
+    <button class="rt-bic" id="rtMail" aria-label="Pesan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <span id="rtMailBadge" class="rt-badge hidden">0</span>
+    </button>
+    <button class="rt-bic" id="rtMenu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/></svg>
+    </button>
+    <i class="rt-meter"><i id="meterFill"></i></i>
+    <span id="status" class="rt-status">menyiapkan...</span>
   </footer>
+
+  <p id="alone" class="rt-alone">Ketuk tombol bagikan di atas untuk menyalin link undangan.</p>
 
   <aside id="chatPanel" class="chatpanel">
     <div class="chattop">
@@ -293,7 +378,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <div id="chatList" class="chatlist"></div>
+    <div id="chatMsgs" class="chatlist"></div>
     <form id="chatForm" class="chatform">
       <input id="chatInput" class="inp" placeholder="Tulis pesan..." maxlength="200" autocomplete="off">
       <button class="btn gold send" type="submit">
@@ -306,6 +391,6 @@
 <div id="toast" class="toast"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

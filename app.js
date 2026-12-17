@@ -69,9 +69,9 @@ function startMeter(){
   const loop=()=>{
     const lv=levelOf(myId);
     const f=$('meterFill'); if(f) f.style.width=Math.min(100,Math.round(lv*260))+'%';
-    const me=document.querySelector('.tile[data-id="'+myId+'"]');
+    const me=document.querySelector('.seat[data-id="'+myId+'"]');
     if(me) me.classList.toggle('speaking', lv>0.055 && micOn);
-    document.querySelectorAll('.tile[data-id]').forEach(t=>{
+    document.querySelectorAll('.seat[data-id]').forEach(t=>{
       const id=t.dataset.id;
       if(id===myId) return;
       t.classList.toggle('speaking', levelOf(id)>0.055);
@@ -81,37 +81,79 @@ function startMeter(){
   meterRAF=requestAnimationFrame(loop);
 }
 
-/* ---------- render peserta ---------- */
+/* ---------- render peserta: 8 kursi ---------- */
+const SEAT_LABEL=['MC','No.2','No.3','No.4','No.5','No.6','No.7','No.8'];
+const SEAT_SVG_SOFA='<svg viewBox="0 0 48 48" fill="currentColor"><path d="M12 20a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v3a5 5 0 0 1 5 5v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7a5 5 0 0 1 5-5z"/><rect x="12" y="38" width="3" height="4" rx="1.500"/><rect x="33" y="38" width="3" height="4" rx="1.500"/></svg>';
+const SEAT_SVG_MIC='<svg viewBox="0 0 48 48" fill="currentColor"><rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 24a14 14 0 0 0 28 0" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/><rect x="22.500" y="36" width="3" height="7" rx="1.500"/></svg>';
+let seatMap={};            // id -> nomor kursi (0..7)
+function seatOf(id){ return seatMap[id]; }
+function assignSeats(){
+  const ids=Object.keys(roster);
+  // buang yang sudah keluar
+  Object.keys(seatMap).forEach(id=>{ if(!roster[id]) delete seatMap[id]; });
+  const used=new Set(Object.values(seatMap));
+  ids.forEach(id=>{
+    if(seatMap[id]!=null) return;
+    const pref=roster[id]&&roster[id].seat;
+    if(pref!=null && !used.has(pref)){ seatMap[id]=pref; used.add(pref); return; }
+    for(let i=0;i<8;i++){ if(!used.has(i)){ seatMap[id]=i; used.add(i); return; } }
+  });
+}
 function renderRoster(){
   const grid=$('grid'); if(!grid) return;
-  const ids=Object.keys(roster);
-  const total=ids.length;
-  grid.classList.toggle('many', total>4);
+  assignSeats();
+  const bySeat={}; Object.keys(seatMap).forEach(id=>{ bySeat[seatMap[id]]=id; });
   grid.innerHTML='';
-  ids.forEach(id=>{
-    const p=roster[id]||{};
+  for(let i=0;i<8;i++){
+    const id=bySeat[i];
+    const p=id?(roster[id]||{}):null;
     const el=document.createElement('div');
-    el.className='tile'+(id===myId?' me':'');
-    el.dataset.id=id;
-    el.innerHTML=
-      (p.host?'<span class="hosttag">HOST</span>':'')+
-      (!p.mic?'<span class="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg></span>':'')+
-      '<div class="av"><span class="ring"></span>'+esc(initials(p.name))+'</div>'+
-      '<span class="nm">'+esc((p.name||'Tamu')+(id===myId?' (kamu)':''))+'</span>';
+    el.className='seat'+(id?' taken tile':'')+(id===myId?' me':'');
+    if(id) el.dataset.id=id;
+    el.dataset.seat=i;
+    let inner='<div class="seat-c">';
+    if(id){
+      inner+='<span class="seat-ring"></span><div class="seat-av">'+esc(initials(p.name))+'</div>';
+      if(p.host) inner+='<span class="seat-host">HOST</span>';
+      if(!p.mic) inner+='<span class="seat-mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg></span>';
+    }else{
+      inner+='<span class="seat-ring"></span><div class="seat-empty '+(i===0?'mc':'')+'">'+(i===0?SEAT_SVG_MIC:SEAT_SVG_SOFA)+'</div>';
+    }
+    inner+='</div><b class="seat-n">'+(id?esc((p.name||'Tamu')):SEAT_LABEL[i])+'</b>'+
+           '<span class="seat-s"><i></i>'+(id?(p.score||0):0)+'</span>';
+    el.innerHTML=inner;
+    el.onclick=()=>{
+      if(id){ if(id===myId) toast('Itu kamu'); else toast(esc(p.name||'Tamu')+' ada di kursi '+SEAT_LABEL[i]); return; }
+      moveSeat(i);
+    };
     grid.appendChild(el);
-  });
-  const alone=$('alone');
-  if(alone) alone.classList.toggle('hidden', total>1);
+  }
+  const cnt=$('rtCount'); if(cnt) cnt.textContent=Object.keys(roster).length;
+  const alone=$('alone'); if(alone) alone.classList.toggle('hidden', Object.keys(roster).length>1);
+  const jn=$('rtJoinName'); if(jn && roster[myId]) jn.textContent=roster[myId].name||'RAPS';
+  const cv=$('rtCover'); if(cv) cv.textContent=(roomCode||'R')[0];
+}
+function moveSeat(i){
+  const taken=Object.keys(seatMap).some(id=>seatMap[id]===i);
+  if(taken) return;
+  seatMap[myId]=i;
+  if(roster[myId]) roster[myId].seat=i;
+  renderRoster();
+  const msg={t:'seat',seat:i};
+  if(isHost) Object.keys(dataConns).forEach(id=>{const c=dataConns[id]; if(c&&c.open) try{c.send(msg);}catch(e){}});
+  else if(hostConn&&hostConn.open) try{hostConn.send(msg);}catch(e){}
+  toast('Pindah ke kursi '+SEAT_LABEL[i]);
 }
 
 /* ---------- koneksi peer ---------- */
 function openRoom(code,name,host){
   roomCode=code; myName=name; isHost=host;
   myId=(isHost?HOST_PREFIX+code:('rapsvoice-'+rid(10)));
-  roster[myId]={name:myName,mic:true,host:isHost};
+  roster[myId]={name:myName,mic:true,host:isHost,seat:isHost?0:undefined};
+  if(isHost) seatMap[myId]=0;
   renderRoster();
   $('roomCode').textContent=code;
-  $('roomTitle').textContent=isHost?'ROOM KAMU':'ROOM';
+  $('roomTitle').textContent=isHost?(myName+' ROOM'):'ROOM '+code;
   show('room');
   addRecent(code,isHost);
   status('menghubungkan...');
@@ -195,7 +237,8 @@ function onData(from,d){
   if(d.t==='roster'){
     // daftar lengkap dari host
     Object.keys(roster).forEach(id=>{ if(id!==myId && !d.ids.includes(id)) delete roster[id]; });
-    d.ids.forEach(id=>{ if(id!==myId) roster[id]=d.info[id]||{name:'Tamu',mic:true}; });
+    d.ids.forEach(id=>{ if(id!==myId){ roster[id]=d.info[id]||{name:'Tamu',mic:true}; if(d.info[id]&&d.info[id].seat!=null) seatMap[id]=d.info[id].seat; } });
+    Object.keys(seatMap).forEach(id=>{ if(id!==myId && !d.ids.includes(id)) delete seatMap[id]; });
     renderRoster();
     meshAudio();
     return;
@@ -203,6 +246,13 @@ function onData(from,d){
   if(d.t==='mic'){
     if(roster[from]) roster[from].mic=!!d.on;
     renderRoster();
+    return;
+  }
+  if(d.t==='seat'){
+    const taken=Object.keys(seatMap).some(id=>id!==from&&seatMap[id]===d.seat);
+    if(!taken && d.seat>=0 && d.seat<8){ seatMap[from]=d.seat; if(roster[from]) roster[from].seat=d.seat; }
+    renderRoster();
+    if(isHost) broadcastRoster();
     return;
   }
   if(d.t==='chat'){
@@ -218,7 +268,7 @@ function onData(from,d){
 function broadcastRoster(){
   if(!isHost) return;
   const ids=Object.keys(roster);
-  const info={}; ids.forEach(id=>info[id]={name:roster[id].name,mic:roster[id].mic,host:!!roster[id].host});
+  const info={}; ids.forEach(id=>info[id]={name:roster[id].name,mic:roster[id].mic,host:!!roster[id].host,seat:seatMap[id]});
   Object.keys(dataConns).forEach(id=>{
     const c=dataConns[id];
     if(c&&c.open) try{c.send({t:'roster',ids,info});}catch(e){}
@@ -270,14 +320,22 @@ function dropPeer(id){
 
 /* ---------- chat ---------- */
 function pushChat(m){
-  const list=$('chatList'); if(!list) return;
-  const b=document.createElement('div');
-  b.className='bubble'+(m.mine?' me':'')+(m.sys?' sys':'');
-  if(m.sys){ b.style.alignSelf='center'; b.style.background='transparent'; b.style.border='none'; b.style.color='#6b7794'; b.style.fontSize='11px'; }
-  b.innerHTML=(m.mine?'':(m.sys?'':'<span class="who">'+esc(m.who)+'</span>'))+esc(m.text);
-  list.appendChild(b);
-  list.scrollTop=list.scrollHeight;
-  if(!$('chatPanel').classList.contains('open')&&!m.mine){ $('chatDot').classList.remove('hidden'); if(!m.sys){ unread++; updBadge(); } }
+  const feed=$('chatList'), panel=$('chatMsgs');
+  if(feed){
+    const r=document.createElement('div');
+    if(m.sys){ r.className='rt-sys'; r.textContent=m.text; }
+    else{ r.className='rt-msg'+(m.mine?' me':''); r.innerHTML='<b>'+esc(m.mine?'Kamu':m.who)+'</b> '+esc(m.text); }
+    feed.appendChild(r);
+    feed.scrollTop=feed.scrollHeight;
+  }
+  if(panel){
+    const b=document.createElement('div');
+    b.className='bubble'+(m.mine?' me':'')+(m.sys?' sys':'');
+    if(m.sys){ b.style.alignSelf='center'; b.style.background='transparent'; b.style.border='none'; b.style.color='#8b7f75'; b.style.fontSize='11px'; }
+    b.innerHTML=(m.mine?'':(m.sys?'':'<span class="who">'+esc(m.who)+'</span>'))+esc(m.text);
+    panel.appendChild(b); panel.scrollTop=panel.scrollHeight;
+  }
+  if(!$('chatPanel').classList.contains('open')&&!m.mine){ $('chatDot').classList.remove('hidden'); if(!m.sys){ unread++; updBadge(); const mb=$('rtMailBadge'); if(mb){ mb.textContent=unread>99?'99+':unread; mb.classList.remove('hidden'); } } }
 }
 
 function sendChat(text){
@@ -316,7 +374,9 @@ function leaveRoom(){
   Object.keys(roster).forEach(k=>delete roster[k]);
   Object.keys(analysers).forEach(k=>delete analysers[k]);
   if(meterRAF){ cancelAnimationFrame(meterRAF); meterRAF=null; }
-  $('chatList').innerHTML='';
+  document.querySelectorAll('#chatList .rt-msg,#chatList .rt-sys').forEach(n=>n.remove());
+  const cm=$('chatMsgs'); if(cm) cm.innerHTML='';
+  seatMap={};
   $('chatPanel').classList.remove('open');
   $('roomTitle').textContent='ROOM';
   show('lobby');
@@ -355,7 +415,7 @@ $('btnMic').onclick=()=>setMic(!micOn);
 
 $('btnCode').onclick=()=>{
   const txt=location.origin+location.pathname+'?room='+roomCode;
-  const done=()=>{ $('roomTitle').textContent='KODE DISALIN'; setTimeout(()=>{$('roomTitle').textContent=isHost?'ROOM KAMU':'ROOM';},1200); };
+  const done=()=>{ toast('Link undangan disalin'); };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(done);
   else{ const i=document.createElement('input'); i.value=txt; document.body.appendChild(i); i.select(); try{document.execCommand('copy');}catch(e){} i.remove(); done(); }
 };
@@ -640,5 +700,26 @@ if(savedName){ $('inName').value=savedName; }
   const s=document.getElementById('rvSearch'); if(s) s.onclick=()=>toast('Pencarian room segera hadir');
   const h=document.getElementById('rvHome'); if(h) h.onclick=()=>{ renderRecent(); window.scrollTo(0,0); const t=document.getElementById('tabRoom'); if(t) t.scrollTop=0; };
   renderRecent();
+})();
+
+/* ================= ROOM: tombol & tab ala singgasana ================= */
+(function(){
+  const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
+  on('rtPower',()=>leaveRoom());
+  on('rtFlag',()=>toast('Laporan terkirim ke admin'));
+  on('rtTask',()=>toast('Tugas room segera hadir'));
+  on('rtGiftBox',()=>toast('Hadiah belum tersedia'));
+  on('rtRocket',()=>toast('Roket 0%, kumpulkan gift dulu'));
+  on('rtGame',()=>{ const g=(DEV&&DEV.cfg&&DEV.cfg.games)||[]; if(g.length&&g[0].url) window.open(g[0].url,'_blank'); else toast('Game segera hadir'); });
+  on('rtMail',()=>{ unread=0; updBadge(); const mb=$('rtMailBadge'); if(mb) mb.classList.add('hidden'); $('chatPanel').classList.add('open'); $('chatDot').classList.add('hidden'); });
+  on('rtMenu',()=>toast('Menu room segera hadir'));
+  on('rtPromo',()=>toast('Promo koin segera hadir'));
+  on('rtInvite',()=>$('btnCode').click());
+  on('rtTopic',()=>{ const t=prompt('Tulis topik room:'); if(t){ pushChat({who:myName,text:'Topik: '+t.slice(0,80),ts:Date.now(),sys:true}); } });
+  document.querySelectorAll('.rt-tab').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.rt-tab').forEach(o=>o.classList.toggle('active',o===b));
+    const feed=$('chatList'); if(!feed) return;
+    feed.classList.toggle('talk-only', b.dataset.rt==='talk');
+  }));
 })();
 })();

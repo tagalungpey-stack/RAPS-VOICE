@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>RAPS VOICE</title>
+<meta name="theme-color" content="#2b1045">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="http://localhost:8131/style.css?v=10">
+</head>
+<body>
+<div class="app">
+
+<!-- ================= TAB: ROOM (BERANDA) ================= -->
+<section id="tabRoom" class="tab">
+  <header class="rv-top">
+    <button class="rv-ic" id="rvBell" aria-label="Notifikasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <i class="rv-dot"></i>
+    </button>
+    <nav class="rv-feeds">
+      <button class="rv-feed active" data-feed="mine">Milikku</button>
+      <button class="rv-feed" data-feed="hot">Panas</button>
+    </nav>
+    <div class="rv-topr">
+      <button class="rv-ic" id="rvSearch" aria-label="Cari">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="rv-ic" id="rvHome" aria-label="Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="rv-banner">
+    <div class="rv-banner-arch"></div>
+    <span class="rv-crown">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 46l4-26 13 11 7-15 7 15 13-11 4 26z" fill="url(#g1)"/><rect x="8" y="48" width="48" height="6" rx="3" fill="url(#g1)"/><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f0c96a"/><stop offset="1" stop-color="#b98a2e"/></linearGradient></defs></svg>
+    </span>
+    <div class="rv-btx">
+      <b>Weekly Star</b>
+      <span>Room paling ramai minggu ini</span>
+    </div>
+    <span class="rv-bmic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>
+    </span>
+  </div>
+
+  <div class="rv-duo">
+    <div class="rv-card">
+      <div class="rv-ch"><b>TOP Ranking</b><em>semua</em></div>
+      <div class="rv-ranks" id="rvRanks"></div>
+    </div>
+    <div class="rv-card">
+      <div class="rv-ch"><b>TOP Family</b><em>semua</em></div>
+      <div class="rv-podium">
+        <svg viewBox="0 0 120 70" aria-hidden="true">
+          <rect x="44" y="18" width="32" height="44" rx="4" fill="#2a2333" stroke="rgba(233,196,106,.45)"/>
+          <rect x="8" y="34" width="32" height="28" rx="4" fill="#231d2b" stroke="rgba(233,196,106,.28)"/>
+          <rect x="80" y="42" width="32" height="20" rx="4" fill="#231d2b" stroke="rgba(233,196,106,.28)"/>
+          <text x="60" y="44" font-size="15" font-weight="700" fill="#e9c46a" text-anchor="middle">1</text>
+          <text x="24" y="52" font-size="12" font-weight="700" fill="#8a7f9c" text-anchor="middle">2</text>
+          <text x="96" y="57" font-size="12" font-weight="700" fill="#8a7f9c" text-anchor="middle">3</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv-sorts">
+    <button class="rv-chip active" data-sort="hot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5"/><path d="M12 21a3 3 0 0 0 3-3c0-2-3-5-3-5s-3 3-3 5a3 3 0 0 0 3 3z"/></svg>
+      Panas
+    </button>
+    <button class="rv-chip" data-sort="new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>
+      Baru
+    </button>
+  </div>
+
+  <div id="recentList" class="rv-list"></div>
+
+  <div class="rv-empty" id="rvEmpty">
+    <svg class="rv-fox" viewBox="0 0 140 150" aria-hidden="true">
+      <ellipse cx="70" cy="139" rx="34" ry="6" fill="rgba(233,196,106,.14)"/>
+      <path d="M38 40C30 18 40 8 46 6c6 10 8 22 7 30z" fill="#e8d6bf" stroke="#c9b394" stroke-width="2"/>
+      <path d="M102 40c8-22-2-32-8-34-6 10-8 22-7 30z" fill="#e8d6bf" stroke="#c9b394" stroke-width="2"/>
+      <path d="M42 36c-4-14 2-20 5-21 4 7 5 14 5 19z" fill="#f0b9b0"/>
+      <path d="M98 36c4-14-2-20-5-21-4 7-5 14-5 19z" fill="#f0b9b0"/>
+      <ellipse cx="70" cy="52" rx="30" ry="27" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <ellipse cx="59" cy="49" rx="3.6" ry="4.4" fill="#2b2233"/>
+      <ellipse cx="81" cy="49" rx="3.6" ry="4.4" fill="#2b2233"/>
+      <circle cx="60.2" cy="47.6" r="1.2" fill="#fff"/>
+      <circle cx="82.2" cy="47.6" r="1.2" fill="#fff"/>
+      <path d="M70 57l-3.4 3.4h6.8z" fill="#3b2f45"/>
+      <path d="M64 65q6 5 12 0" stroke="#3b2f45" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="45" cy="58" rx="5" ry="3.2" fill="rgba(240,150,150,.35)"/>
+      <ellipse cx="95" cy="58" rx="5" ry="3.2" fill="rgba(240,150,150,.35)"/>
+      <path d="M52 78h36l6 44a6 6 0 0 1-6 6H52a6 6 0 0 1-6-6z" fill="#3f6fd8" stroke="#2f56ab" stroke-width="2"/>
+      <path d="M60 78q10 10 20 0" fill="#fff" opacity=".92"/>
+      <circle cx="70" cy="94" r="4.2" fill="#e9c46a"/>
+      <rect x="26" y="86" width="16" height="26" rx="8" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <rect x="98" y="86" width="16" height="26" rx="8" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <path d="M104 118q22 6 20 24-14 2-24-12z" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <path d="M124 142q6 2 8-2-2-6-8-6z" fill="#fff"/>
+    </svg>
+    <p>Tidak ada data</p>
+    <span>Buat room pertamamu dan ajak teman masuk.</span>
+  </div>
+
+  <button id="rvFab" class="rv-fab" aria-label="Buat room">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</section>
+
+<!-- ================= SHEET BUAT / GABUNG ================= -->
+<div id="rvSheet" class="rv-sheetwrap hidden">
+  <div class="rv-sheetbg"></div>
+  <div class="rv-sheet">
+    <div class="rv-grab"></div>
+    <b class="rv-sheet-t">Mulai room suara</b>
+    <label class="lbl">Nama kamu</label>
+    <input id="inName" class="inp" maxlength="16" placeholder="misal: Pey" autocomplete="off">
+    <button id="btnCreate" class="rv-gold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+      Buat Room
+    </button>
+    <button id="btnJoinMode" class="rv-ghost">Gabung pakai kode</button>
+    <div id="joinBox" class="joinbox hidden">
+      <input id="inCode" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off">
+      <button id="btnJoin" class="btn gold">Masuk</button>
+    </div>
+    <p id="msg" class="msg"></p>
+    <button id="rvSheetClose" class="rv-x">Tutup</button>
+  </div>
+</div>
+
+<!-- ================= TAB: MOMENT ================= -->
+<section id="tabMoment" class="tab">
+  <div class="tophead"><h2>Moments</h2></div>
+  <div class="empty">
+    <div class="em-ic">&#10024;</div>
+    <b>Belum ada moment</b>
+    <span>Fitur posting moment segera hadir.</span>
+  </div>
+</section>
+
+<!-- ================= TAB: MESSAGE ================= -->
+<section id="tabMessage" class="tab">
+  <div class="tophead"><h2>Pesan</h2></div>
+  <div class="empty">
+    <div class="em-ic">&#128172;</div>
+    <b>Belum ada pesan</b>
+    <span>Chat di dalam room tampil di layar room.</span>
+  </div>
+</section>
+
+<!-- ================= TAB: ME ================= -->
+<section id="tabMe" class="tab show">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-shade"></div>
+    <div class="profile">
+      <label class="pfp-wrap" for="pfpFile">
+        <img id="pfpImg" class="pfp" src="" alt="">
+        <span id="pfpInit" class="pfp-init">R</span>
+        <span class="pfp-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      </label>
+      <input id="pfpFile" type="file" accept="image/*" hidden>
+      <div class="pinfo">
+        <b id="meName">RAPS <span class="gender">&#9794;</span></b>
+        <button id="meIdBtn" class="meid">ID: <span id="meId">--------</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+      <button id="meEdit" class="chev-btn" aria-label="Edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="stats">
+      <div><b id="stFollow">0</b><span>Follow</span></div>
+      <div><b id="stFans">0</b><span>Fans</span></div>
+      <div><b id="stVisit">0</b><span>Visitors</span></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="tools">
+      <h3>General Tools</h3>
+      <div class="tgrid">
+        <button class="tool" data-tool="Wallet"><span class="ti ti-wallet"></span><i>Wallet</i></button>
+        <button class="tool" data-tool="Withdraw"><span class="ti ti-withdraw"></span><i>Withdraw</i></button>
+        <button class="tool" data-tool="Store"><span class="ti ti-store"></span><i>Store</i></button>
+        <button class="tool" data-tool="Backpack"><span class="ti ti-bag"></span><i>Backpack</i></button>
+        <button class="tool" data-tool="Level"><span class="ti ti-level"></span><i>Level</i></button>
+      </div>
+    </div>
+
+    <div class="duo">
+      <button class="promo vip" data-tool="VIP">
+        <div><b>VIP</b><span>More Privileges</span></div>
+        <span class="badge3d b-vip">VIP</span>
+      </button>
+      <button class="promo family" data-tool="Family">
+        <div><b>Family</b><span>A glorious group</span></div>
+        <span class="badge3d b-fam">&#9733;</span>
+      </button>
+    </div>
+
+    <button class="promo svip" data-tool="SVIP">
+      <div><b>SVIP</b><span>Super many SVIP privileges</span></div>
+      <span class="badge3d b-svip">SVIP</span>
+      <i class="rays"></i>
+    </button>
+
+    <button class="row-card" data-tool="Work Center">
+      <span class="rc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+      <b>Work Center</b>
+      <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <div class="list-card">
+      <button class="li" data-tool="Daily Task">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <b>Daily Task</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="li" data-tool="Customer Service">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg></span>
+        <b>RAPS Customer Service</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="li" id="btnDev">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+        <b>Panel Developer</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="li" data-tool="Settings">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>
+        <b>Settings</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NAV BAWAH ================= -->
+<nav class="nav">
+  <div class="nav-frame"></div>
+  <button class="nb" data-tab="tabRoom"><span class="nb-ic n-room"></span><i>Kamar</i></button>
+  <button class="nb" data-tab="tabMoment"><span class="nb-ic n-moment"></span><i>Moments</i></button>
+  <button class="nb" data-tab="tabMessage"><span class="nb-ic n-msg"></span><i>Pesan</i><em id="nbBadge" class="nbadge hidden">0</em></button>
+  <button class="nb active" data-tab="tabMe"><span class="nb-ic n-me"></span><i>Milikku</i></button>
+</nav>
+
+</div>
+
+<!-- ================= LAYAR ROOM SUARA ================= -->
+<main id="room" class="roomscreen">
+  <div class="room-bg"></div>
+  <div class="room-shade"></div>
+
+  <header class="rt-top">
+    <button id="btnLeave" class="rt-back" aria-label="Keluar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="rt-info">
+      <div class="rt-cover" id="rtCover">R</div>
+      <div class="rt-tx">
+        <b id="roomTitle">ROOM</b>
+        <span>ID:<em id="roomCode">------</em></span>
+      </div>
+      <span class="rt-heart">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 5 6.2 5c2 0 3.2 1 3.8 2 .6-1 1.8-2 3.8-2C17 5 19.100 8.200 17.600 11.700 15.500 16.400 12 21 12 21z"/></svg>
+      </span>
+    </div>
+    <div class="rt-acts">
+      <button class="rt-ic" id="rtFlag" aria-label="Laporkan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+      </button>
+      <button id="btnCode" class="rt-ic" aria-label="Bagikan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </button>
+      <button id="rtPower" class="rt-ic" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.200 0"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="rt-sub">
+    <button class="rt-chip sq" id="rtTask" aria-label="Tugas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.500 11h7M8.500 15h5"/></svg>
+    </button>
+    <div class="rt-rank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h10v3a5 5 0 0 1-4 4.900V15h3v2H8v-2h3v-3.100A5 5 0 0 1 7 7z"/><path d="M5 5h2v3a3 3 0 0 1-2-2zM19 5h-2v3a3 3 0 0 0 2-2z" opacity=".7"/><rect x="8" y="18" width="8" height="2" rx="1"/></svg>
+      <span>Tak peringkat</span>
+    </div>
+    <span class="rt-sp"></span>
+    <div class="rt-viewers"><i></i><b id="rtCount">1</b></div>
+  </div>
+
+  <section class="seats" id="grid"></section>
+
+  <div class="rt-tabs">
+    <button class="rt-tab active" data-rt="all">Semua</button>
+    <button class="rt-tab" data-rt="talk">obrolan</button>
+    <i class="rt-pull"></i>
+  </div>
+
+  <section id="chatList" class="rt-feed">
+    <div class="rt-quest">
+      <span class="rt-quest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></svg></span>
+      <div><b>Pasang pengumuman room 20 menit</b><span class="rt-coin"><i></i>+16200</span></div>
+    </div>
+    <div class="rt-note">
+      <b>Pengumuman Resmi:</b> RAPS VOICE mempromosikan ngobrol dan berteman yang beradab. Jika nama kamar, sampul, konten, atau komentar mengandung vulgar, godaan, politik dan sejenisnya, kamu akan dihukum. Waspadai penipuan top up, lindungi keamanan properti, dan hindari kerugian.
+    </div>
+    <div class="rt-row">
+      <span>Beri tahu fans untuk masuk kamar biar lebih populer</span>
+      <button class="rt-flagbtn" id="rtInvite" aria-label="Undang">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h2v1h11l-2 4 2 4H7v8z"/></svg>
+      </button>
+    </div>
+    <div class="rt-join"><b id="rtJoinName">RAPS</b> Masuk kamar</div>
+    <div class="rt-row">
+      <span>Topik yang dibagikan kepada semua orang</span>
+      <button class="rt-flagbtn" id="rtTopic" aria-label="Tulis topik">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13 7l4 4"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <aside class="rt-side">
+    <button class="rt-gift" id="rtGiftBox">
+      <svg viewBox="0 0 48 48"><rect x="7" y="20" width="34" height="22" rx="3" fill="#c8202e"/><rect x="5" y="14" width="38" height="9" rx="3" fill="#e23a45"/><rect x="21" y="14" width="6" height="28" fill="#f5c05a"/><path d="M24 14c-6-9-14-4-9 0zM24 14c6-9 14-4 9 0z" fill="#f5c05a"/></svg>
+      <em>Terima</em>
+    </button>
+    <button class="rt-rocket" id="rtRocket">
+      <svg viewBox="0 0 48 48"><path d="M24 4c7 6 9 16 7 26H17c-2-10 0-20 7-26z" fill="#e9eefc"/><circle cx="24" cy="18" r="4" fill="#3f6fd8"/><path d="M17 30l-6 8 8-3zM31 30l6 8-8-3z" fill="#f5c05a"/><path d="M20 32h8l-4 11z" fill="#ff8a3d"/></svg>
+      <em>0%</em>
+    </button>
+    <div class="rt-treasure">
+      <span class="rt-tcount">4</span>
+      <svg viewBox="0 0 64 64"><path d="M6 44l8-14 12-4 12 4 12-4 8 14z" fill="#e0b055"/><circle cx="22" cy="36" r="5" fill="#3dd6a0"/><circle cx="40" cy="34" r="4" fill="#e23a45"/><circle cx="31" cy="42" r="4" fill="#59a8ff"/></svg>
+    </div>
+    <div class="rt-promo" id="rtPromo"><b>Koin</b><b>Banyak</b></div>
+  </aside>
+
+  <footer class="rt-bar">
+    <button id="btnChat" class="rt-bic" aria-label="Chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><circle cx="8.500" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15.500" cy="12" r="1" fill="currentColor"/></svg>
+      <span id="chatDot" class="dot hidden"></span>
+    </button>
+    <button id="btnMic" class="rt-mic on" aria-label="Mikrofon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+    </button>
+    <button class="rt-gamebtn" id="rtGame" aria-label="Game">
+      <svg viewBox="0 0 48 32"><path d="M10 6h28c5 0 8 6 9 14l1 5c.5 4-4 5-6 2l-4-5H10l-4 5c-2 3-6.500 2-6-2l1-5C2 12 5 6 10 6z" fill="#e0b055"/><circle cx="14" cy="15" r="4" fill="#7a5522"/><circle cx="34" cy="12" r="2" fill="#3dd6a0"/><circle cx="39" cy="16" r="2" fill="#e23a45"/></svg>
+    </button>
+    <button class="rt-bic" id="rtMail" aria-label="Pesan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <span id="rtMailBadge" class="rt-badge hidden">0</span>
+    </button>
+    <button class="rt-bic" id="rtMenu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/></svg>
+    </button>
+    <i class="rt-meter"><i id="meterFill"></i></i>
+    <span id="status" class="rt-status">menyiapkan...</span>
+  </footer>
+
+  <p id="alone" class="rt-alone">Ketuk tombol bagikan di atas untuk menyalin link undangan.</p>
+
+  <aside id="chatPanel" class="chatpanel">
+    <div class="chattop">
+      <b>Chat</b>
+      <button id="btnChatClose" class="icon small">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="chatMsgs" class="chatlist"></div>
+    <form id="chatForm" class="chatform">
+      <input id="chatInput" class="inp" placeholder="Tulis pesan..." maxlength="200" autocomplete="off">
+      <button class="btn gold send" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+  </aside>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="http://localhost:8131/app.js?v=10"></script>
+<script>
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+window.addEventListener('load',function(){setTimeout(async function(){
+  document.getElementById('rvFab').click(); await w(150);
+  document.getElementById('inName').value='RAPS';
+  document.getElementById('btnCreate').click(); await w(1500);
+  document.getElementById('grid').children[2].click(); await w(200);
+  document.title='READY';
+},800);});
+</script></body>
+</html>
