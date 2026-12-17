@@ -573,7 +573,7 @@ function registerSelf(){
 }
 loadDevConfig();
 registerSelf();
-const bd=document.getElementById('btnDev'); if(bd) bd.onclick=()=>{ location.href='dev/?v=6'; };
+const bd=document.getElementById('btnDev'); if(bd) bd.onclick=()=>{ location.href='dev/?v=7'; };
 
 window.addEventListener('beforeunload',()=>{ try{ if(peer) peer.destroy(); }catch(e){} });
 

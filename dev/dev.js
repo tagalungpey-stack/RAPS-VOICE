@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const $=id=>document.getElementById(id);
-const PIN_HASH='afb90a2409faac0f75741481b1a37de5c15e5457fa74c09e69e9bddb5fcdc52e';
+const PIN_HASH='682ecbc50bddc3523bb41efe77bbbee9659e3f2cdfdd8a37c1b2428e3e44f4a8';
 const KEY='rvdev_cfg', SEEN='rvdev_seen', SESS='rvdev_sess';
 const DEFAULT={
   app:{nama:'RAPS VOICE',versi:'1.0.0',maintenance:false,pesanMaintenance:'Sedang perawatan, coba lagi nanti.',maxPeserta:8,fiturChat:true,fiturRiwayat:true},
