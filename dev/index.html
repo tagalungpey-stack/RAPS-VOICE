@@ -38,6 +38,7 @@
       <button class="nv" data-p="coin"><i>&#9679;</i>5. Coin</button>
       <button class="nv" data-p="banner"><i>&#9636;</i>7. Banner</button>
       <button class="nv" data-p="game"><i>&#127918;</i>8. Game</button>
+      <button class="nv" data-p="toko"><i>&#128722;</i>9. Toko</button>
       <button class="nv" data-p="app"><i>&#9881;</i>Aplikasi</button>
       <button class="nv" data-p="publish"><i>&#10138;</i>Publikasi</button>
     </nav>
@@ -264,6 +265,38 @@
         <button id="btnGameSave" class="btn gold">Simpan game</button>
       </div>
       <div class="panel"><h3>Daftar game</h3><div id="gmList" class="list"></div></div>
+    </div>
+
+
+    <!-- 9. TOKO -->
+    <div class="pg" id="pg-toko">
+      <div class="panel">
+        <h3>Kirim katalog ke toko aplikasi</h3>
+        <p class="hint">Semua VIP, frame, tag, dan ID cantik di panel ini dikirim ke toko online. Setelah dikirim, item langsung tampil di menu Toko aplikasi dan pembelian masuk ke ransel akun pembeli.</p>
+        <button id="btnTokoKirim" class="btn gold">Kirim katalog ke toko</button>
+        <button id="btnTokoMuat" class="btn ghost">Muat ulang data toko</button>
+      </div>
+      <div class="panel">
+        <h3>Item di toko</h3>
+        <div id="tkList" class="list"><div class="empty">Memuat...</div></div>
+      </div>
+      <div class="panel">
+        <h3>Akun pengguna (online)</h3>
+        <div class="fgrid">
+          <input id="tkCari" class="inp" placeholder="Cari nama atau ID akun...">
+        </div>
+        <div id="tkUsers" class="list"><div class="empty">Memuat...</div></div>
+      </div>
+      <div class="panel">
+        <h3>Isi koin / kirim item</h3>
+        <div class="fgrid">
+          <input id="tkUid" class="inp" placeholder="ID akun (uid)">
+          <input id="tkJml" class="inp" type="number" placeholder="Jumlah koin (boleh minus)">
+          <select id="tkItem" class="inp"><option value="">- pilih item untuk dikirim -</option></select>
+        </div>
+        <button id="btnTkCoin" class="btn gold">Simpan koin</button>
+        <button id="btnTkGrant" class="btn ghost">Kirim item ke ransel</button>
+      </div>
     </div>
 
     <!-- APLIKASI -->

@@ -609,3 +609,52 @@ body{
   .seat-c{width:54px;height:54px}
   .seats{gap:10px 2px}
 }
+
+/* ================= TOKO / RANSEL / DOMPET ================= */
+.me-wallet{display:flex;align-items:center;gap:8px;margin:5px 0 4px}
+.me-coinwrap,.me-bag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 5px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(245,192,90,.4);font-size:11.5px;font-weight:700;color:#fff}
+.me-coinwrap i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d79a2c)}
+.me-bag i{width:13px;height:13px;border-radius:3px;background:linear-gradient(160deg,#f5c05a,#a8731f)}
+.me-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:9.5px;font-weight:800;
+  letter-spacing:.4px;color:#2a1a05;background:linear-gradient(135deg,#ffe9a8,#e3b45c);vertical-align:middle}
+.me-vip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:5px;font-size:9px;font-weight:800;
+  color:#fff;background:linear-gradient(135deg,#e0457b,#8a1b5f);vertical-align:middle}
+.rv-frame-img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;pointer-events:none;z-index:3}
+#meId.rv-idc{background:linear-gradient(90deg,#ffd36e,#ff7ad9,#7ad9ff,#ffd36e);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;
+  animation:idcFlow 4s linear infinite}
+@keyframes idcFlow{to{background-position:300% 0}}
+.rv-sheetwrap2{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.rv-sheetbg2{position:absolute;inset:0;background:rgba(6,4,7,.74);backdrop-filter:blur(3px)}
+.rv-sheet2{position:relative;width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;
+  padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;
+  background:linear-gradient(180deg,#221b25,#120e15);border-top:1px solid rgba(233,196,106,.32);
+  box-shadow:0 -20px 50px -24px #000;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1) both}
+.s2-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.s2-head b{font-size:17px;font-weight:800;color:#fdf3d9}
+.s2-coin{font-size:11.5px;color:#cdbb95}
+.s2-coin b{color:#f5c05a}
+.s2-uid{font-size:11px;color:#8b7f75;margin-bottom:8px}
+.s2-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-right:2px}
+.rv-load{padding:22px 10px;text-align:center;font-size:12px;color:#8b7f75}
+.sitem{display:flex;align-items:center;gap:11px;padding:10px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(233,196,106,.2)}
+.sitem-ic{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:10px;font-weight:800;
+  color:#2a1a05;background:linear-gradient(160deg,#f7e2a8,#c99a35);overflow:hidden}
+.sitem-ic.vip{background:linear-gradient(160deg,#ff9dc4,#c8202e);color:#fff}
+.sitem-ic.tag{background:linear-gradient(160deg,#a8e6ff,#3f6fd8);color:#fff}
+.sitem-ic.idcantik{background:linear-gradient(160deg,#ffd36e,#ff7ad9,#7ad9ff);color:#3a1a2a}
+.sitem-ic img{width:100%;height:100%;object-fit:cover}
+.sitem-tx{flex:1;min-width:0}
+.sitem-tx b{display:block;font-size:13px;font-weight:700;color:#fdf6e4}
+.sitem-tx span{display:block;font-size:10.5px;color:#a89b8d;margin-top:2px}
+.sitem-pr{font-style:normal;display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;color:#f5c05a}
+.sitem-buy{flex:none;padding:8px 14px;border-radius:999px;border:none;font-family:inherit;font-size:11.5px;font-weight:800;
+  color:#231a0c;background:linear-gradient(135deg,#fdf0c9,#e3b45c)}
+.sitem-buy.off{background:rgba(255,255,255,.12);color:#a89b8d}
+.sitem-buy.on{background:linear-gradient(135deg,#8ef0b8,#22a35e);color:#06200f}
+.wrow{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(233,196,106,.16);font-size:11.5px;color:#e6d6b6}
+.wrow b{flex:1;font-size:12px;color:#fdf6e4}
+.wrow em{font-style:normal;font-size:10px;color:#8b7f75}

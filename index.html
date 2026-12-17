@@ -170,6 +170,7 @@
       <input id="pfpFile" type="file" accept="image/*" hidden>
       <div class="pinfo">
         <b id="meName">RAPS <span class="gender">&#9794;</span></b>
+        <div class="me-wallet"><span class="me-coinwrap"><i></i><b id="meCoin">0</b></span><span class="me-bag"><i></i><b id="meBagCount">0</b></span></div>
         <button id="meIdBtn" class="meid">ID: <span id="meId">--------</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
@@ -244,6 +245,38 @@
     </div>
   </div>
 </section>
+
+<!-- ================= SHEET TOKO / RANSEL / DOMPET ================= -->
+<div id="storeSheet" class="rv-sheetwrap2 hidden">
+  <div class="rv-sheetbg2"></div>
+  <div class="rv-sheet2">
+    <div class="rv-grab"></div>
+    <div class="s2-head"><b>Toko</b><span class="s2-coin">Koin: <b id="storeCoin">0</b></span></div>
+    <div id="storeList" class="s2-list"></div>
+    <button id="storeClose" class="rv-x">Tutup</button>
+  </div>
+</div>
+
+<div id="bagSheet" class="rv-sheetwrap2 hidden">
+  <div class="rv-sheetbg2"></div>
+  <div class="rv-sheet2">
+    <div class="rv-grab"></div>
+    <div class="s2-head"><b>Ransel</b><span class="s2-coin">item tersimpan</span></div>
+    <div id="bagList" class="s2-list"></div>
+    <button id="bagClose" class="rv-x">Tutup</button>
+  </div>
+</div>
+
+<div id="walletSheet" class="rv-sheetwrap2 hidden">
+  <div class="rv-sheetbg2"></div>
+  <div class="rv-sheet2">
+    <div class="rv-grab"></div>
+    <div class="s2-head"><b>Dompet</b><span class="s2-coin">Koin: <b id="walletCoin">0</b></span></div>
+    <p class="s2-uid">ID akun: <b id="walletUid">-</b></p>
+    <div id="walletList" class="s2-list"></div>
+    <button id="walletClose" class="rv-x">Tutup</button>
+  </div>
+</div>
 
 <!-- ================= NAV BAWAH ================= -->
 <nav class="nav">
@@ -392,5 +425,6 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="app.js?v=10"></script>
+<script src="cloud.js?v=1"></script>
 </body>
 </html>

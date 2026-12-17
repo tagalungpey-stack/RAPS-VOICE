@@ -71,12 +71,12 @@ document.addEventListener('DOMContentLoaded',()=>{ if(!$('btnLogin').onclick) $(
 if(sessionStorage.getItem(SESS)==='1') enter();
 
 /* ---------- navigasi ---------- */
-const titles={dash:'Dashboard',aset:'Aset',give:'Give',mgmt:'Manajemen',coin:'Coin',banner:'Banner',game:'Game',app:'Aplikasi',publish:'Publikasi'};
+const titles={dash:'Dashboard',aset:'Aset',give:'Give',mgmt:'Manajemen',coin:'Coin',banner:'Banner',game:'Game',toko:'Toko',app:'Aplikasi',publish:'Publikasi'};
 document.querySelectorAll('.nv[data-p]').forEach(b=>b.onclick=()=>{
   const p=b.dataset.p;
   document.querySelectorAll('.nv[data-p]').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.pg').forEach(x=>x.classList.toggle('show',x.id==='pg-'+p));
-  $('ptitle').textContent=titles[p]||p; $('side').classList.remove('open'); refresh();
+  $('ptitle').textContent=titles[p]||p; $('side').classList.remove('open'); refresh(); if(p==='toko') tkLoad();
 });
 $('btnMenu').onclick=()=>$('side').classList.toggle('open');
 document.querySelectorAll('.tabs').forEach(g=>{
@@ -86,6 +86,75 @@ document.querySelectorAll('.tabs').forEach(g=>{
     document.querySelectorAll('[id^="'+grp+'-"]').forEach(x=>{ if(x.classList.contains('sub')) x.classList.toggle('show',x.id===grp+'-'+b.dataset.t); });
   });
 });
+
+
+/* ---------- TOKO: sinkron panel ke aplikasi ---------- */
+const TK_API='https://superagent-74f44334.base44.app/functions/rapsVoiceApi';
+const TK_PIN=PIN_PLAIN;
+let TK_ITEMS=[], TK_USERS=[];
+async function tkApi(body){
+  const r=await fetch(TK_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({pin:TK_PIN},body))});
+  return await r.json();
+}
+function tkKatalog(){
+  const out=[];
+  [30,90,365].forEach((h,i)=>out.push({itemId:'vip'+h,nama:'VIP '+h+' Hari',jenis:'vip',harga:[10000,27000,90000][i],durasi:h,keterangan:'Badge VIP di profil dan room',urutan:i+1}));
+  (cfg.frames||[]).forEach((f,i)=>out.push({itemId:'frame_'+f.id,nama:f.nama,jenis:'frame',harga:num(f.harga),durasi:num(f.hari),url:f.url,keterangan:f.hari?f.hari+' hari':'permanen',urutan:10+i}));
+  (cfg.tags||[]).forEach((t,i)=>out.push({itemId:'tag_'+t.id,nama:t.nama,jenis:'tag',harga:num(t.harga||0),durasi:0,url:t.url,keterangan:t.pasang?('untuk '+t.pasang):'tag resmi',urutan:50+i}));
+  (cfg.idcantik||[]).forEach((x,i)=>out.push({itemId:'idc_'+x.id,nama:'ID Cantik '+x.nomor,jenis:'idcantik',harga:num(x.harga),durasi:0,warna:'#ffd36e',keterangan:x.kat||'Unique ID',urutan:90+i}));
+  return out;
+}
+function tkRenderItems(){
+  const box=$('tkList'); if(!box) return;
+  box.innerHTML=TK_ITEMS.length?TK_ITEMS.map(it=>'<div class="item"><div class="av" style="font-size:10px">'+esc((it.jenis||'').slice(0,3).toUpperCase())+'</div><div class="tx"><b>'+esc(it.nama)+'</b><span>'+esc(it.jenis)+' · '+num(it.harga).toLocaleString('id-ID')+' coin'+(it.durasi?' · '+it.durasi+' hari':'')+'</span></div><span class="chip '+(it.aktif?'green':'pink')+'">'+(it.aktif?'aktif':'nonaktif')+'</span><button class="x" data-tkdel="'+esc(it.itemId)+'">&#10005;</button></div>').join(''):'<div class="empty">Toko masih kosong. Klik kirim katalog.</div>';
+  box.querySelectorAll('[data-tkdel]').forEach(b=>b.onclick=async()=>{
+    const sisa=TK_ITEMS.filter(x=>x.itemId!==b.dataset.tkdel);
+    const j=await tkApi({action:'panelPublish',items:sisa});
+    if(j.ok){ TK_ITEMS=j.items||[]; tkRenderItems(); tkFillSelect(); toast('Item dihapus dari toko'); } else toast('Gagal: '+(j.error||''));
+  });
+  tkFillSelect();
+}
+function tkFillSelect(){
+  const sel=$('tkItem'); if(!sel) return;
+  sel.innerHTML='<option value="">- pilih item untuk dikirim -</option>'+TK_ITEMS.map(i=>'<option value="'+esc(i.itemId)+'">'+esc(i.nama)+'</option>').join('');
+}
+function tkRenderUsers(){
+  const box=$('tkUsers'); if(!box) return;
+  const q=(($('tkCari')&&$('tkCari').value)||'').toLowerCase();
+  const list=TK_USERS.filter(u=>!q||(u.nama||'').toLowerCase().includes(q)||String(u.uid).toLowerCase().includes(q));
+  box.innerHTML=list.length?list.map(u=>'<div class="item"><div class="av">'+esc(ini(u.nama))+'</div><div class="tx"><b>'+esc(u.nama)+'</b><span>'+esc(u.uid)+' · '+(u.ransel||[]).length+' item ransel</span></div><span class="chip green">'+num(u.coin).toLocaleString('id-ID')+' coin</span><button class="x" data-tkpick="'+esc(u.uid)+'">&#9998;</button></div>').join(''):'<div class="empty">Belum ada akun yang masuk.</div>';
+  box.querySelectorAll('[data-tkpick]').forEach(b=>b.onclick=()=>{ $('tkUid').value=b.dataset.tkpick; toast('Akun dipilih'); });
+}
+async function tkLoad(){
+  const a=await tkApi({action:'panelUsers'});
+  if(a.ok){ TK_USERS=a.users||[]; tkRenderUsers(); } else toast('Gagal memuat akun: '+(a.error||''));
+  const c=await tkApi({action:'catalog'});
+  if(c.ok) TK_ITEMS=c.items||[];
+  tkRenderItems();
+}
+if($('btnTokoKirim')) $('btnTokoKirim').onclick=async()=>{
+  const items=tkKatalog();
+  if(!items.length){ toast('Belum ada aset di panel'); return; }
+  const j=await tkApi({action:'panelPublish',items});
+  if(j.ok){ TK_ITEMS=j.items||[]; tkRenderItems(); toast('Katalog terkirim ke toko ('+items.length+' item)'); }
+  else toast('Gagal: '+(j.error||''));
+};
+if($('btnTokoMuat')) $('btnTokoMuat').onclick=()=>{ tkLoad(); toast('Memuat data toko'); };
+if($('tkCari')) $('tkCari').oninput=tkRenderUsers;
+if($('btnTkCoin')) $('btnTkCoin').onclick=async()=>{
+  const uidv=($('tkUid').value||'').trim(), jml=+$('tkJml').value||0;
+  if(!uidv||!jml){ toast('Isi ID akun dan jumlah koin'); return; }
+  const j=await tkApi({action:'panelCoin',uid:uidv,jumlah:jml});
+  if(j.ok){ toast('Koin akun sekarang '+num(j.account.coin).toLocaleString('id-ID')); $('tkJml').value=''; tkLoad(); }
+  else toast('Gagal: '+(j.error||''));
+};
+if($('btnTkGrant')) $('btnTkGrant').onclick=async()=>{
+  const uidv=($('tkUid').value||'').trim(), it=$('tkItem').value;
+  if(!uidv||!it){ toast('Isi ID akun dan pilih item'); return; }
+  const j=await tkApi({action:'panelGrant',uid:uidv,itemId:it});
+  if(j.ok){ toast('Item masuk ke ransel akun'); tkLoad(); }
+  else toast('Gagal: '+(j.error||''));
+};
 
 /* ---------- util data ---------- */
 const userById=id=>cfg.users.find(u=>u.id===id);
