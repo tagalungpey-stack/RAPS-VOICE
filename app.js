@@ -341,7 +341,7 @@ $('btnLeave').onclick=leaveRoom;
 $('btnMic').onclick=()=>setMic(!micOn);
 
 $('btnCode').onclick=()=>{
-  const txt=roomCode;
+  const txt=location.origin+location.pathname+'?room='+roomCode;
   const done=()=>{ $('roomTitle').textContent='KODE DISALIN'; setTimeout(()=>{$('roomTitle').textContent=isHost?'ROOM KAMU':'ROOM';},1200); };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(done);
   else{ const i=document.createElement('input'); i.value=txt; document.body.appendChild(i); i.select(); try{document.execCommand('copy');}catch(e){} i.remove(); done(); }
@@ -363,4 +363,17 @@ window.addEventListener('beforeunload',()=>{ try{ if(peer) peer.destroy(); }catc
 /* nama tersimpan */
 const savedName=localStorage.getItem('rv_name');
 if(savedName){ $('inName').value=savedName; }
+
+/* tautan undangan ?room=KODE */
+(function(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const r=(q.get('room')||'').trim().toUpperCase();
+    if(r){
+      $('joinBox').classList.remove('hidden');
+      $('inCode').value=r;
+      setMsg('Kamu diundang ke room '+r);
+    }
+  }catch(e){}
+})();
 })();
