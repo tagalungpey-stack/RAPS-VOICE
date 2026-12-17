@@ -9,8 +9,20 @@
     "fiturRiwayat": true
   },
   "banners": [],
-  "vip": [],
   "frames": [],
-  "admins": [],
-  "users": []
+  "tags": [],
+  "idcantik": [],
+  "gives": [],
+  "games": [],
+  "staff": [],
+  "users": [],
+  "banned": [],
+  "coinLog": [],
+  "cashback": {
+    "aktif": false,
+    "persen": 10,
+    "min": 100,
+    "max": 5000,
+    "fx": ""
+  }
 }

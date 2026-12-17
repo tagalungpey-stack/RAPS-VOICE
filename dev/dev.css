@@ -90,3 +90,18 @@ small{color:var(--dim);font-weight:500}
   .stats{grid-template-columns:repeat(2,1fr)}
   .main{padding:0 14px 40px}
 }
+
+/* ---------- sub tab & pratinjau ---------- */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tb{flex:none;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dccbf5;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.tb.active{color:#3a1d00;background:linear-gradient(140deg,#ffe9a8,#f5c05a);border-color:transparent}
+.sub{display:none}.sub.show{display:block;animation:fi .25s both}
+.prevbox{margin:4px 0 10px}
+.svgabox{width:100%;height:170px;border-radius:16px;border:1.5px dashed rgba(245,192,90,.45);background:rgba(10,3,20,.7);display:grid;place-items:center;color:#8d79ad;font-size:12.5px;overflow:hidden;position:relative}
+.svgabox img{max-width:100%;max-height:100%}
+.svgabox>div{width:100%;height:100%}
+.pv{width:46px;height:46px;border-radius:12px;background:#0d0418;flex:none;display:grid;place-items:center;overflow:hidden;font-size:9px;color:#8d79ad;text-align:center}
+.pv img{width:100%;height:100%;object-fit:contain}
+.chip.red{background:rgba(239,68,68,.2);color:#ffb4bc;border-color:rgba(239,68,68,.5)}
+.chip.green{background:rgba(61,220,132,.16);color:#9bf0c0;border-color:rgba(61,220,132,.45)}
+.mini{border:none;background:rgba(255,255,255,.1);color:#fff;padding:7px 11px;border-radius:10px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}

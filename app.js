@@ -146,6 +146,8 @@ function openRoom(code,name,host){
 
   /* host menerima tamu */
   peer.on('connection',conn=>{
+    const maxP=(DEV.cfg&&DEV.cfg.app&&DEV.cfg.app.maxPeserta)||8;
+    if(Object.keys(roster).length>=maxP){ try{ conn.on('open',()=>{ conn.send({t:'full'}); setTimeout(()=>conn.close(),300); }); }catch(e){} return; }
     dataConns[conn.peer]=conn;
     conn.on('data',d=>onData(conn.peer,d));
     conn.on('open',()=>{ broadcastRoster(); });
@@ -207,6 +209,7 @@ function onData(from,d){
     pushChat({who:d.name||'Tamu',text:d.text,ts:d.ts||Date.now(),mine:false});
     return;
   }
+  if(d.t==='full'){ setMsg('Room penuh.'); toast('Room penuh'); leaveRoom(); return; }
   if(d.t==='bye'){
     dropPeer(from);
   }
@@ -467,11 +470,9 @@ const DEV={cfg:null};
 const DEV_DEFAULT={
   app:{nama:'RAPS VOICE',versi:'1.0.0',maintenance:false,pesanMaintenance:'Sedang perawatan, coba lagi nanti.',
        maxPeserta:8,fiturChat:true,fiturRiwayat:true},
-  banners:[],
-  vip:[],
-  frames:[],
-  admins:[],
-  users:[]
+  banners:[],frames:[],tags:[],idcantik:[],gives:[],games:[],
+  staff:[],users:[],banned:[],coinLog:[],
+  cashback:{aktif:false,persen:10,min:100,max:5000,fx:''}
 };
 function devMerge(base,over){
   const o=JSON.parse(JSON.stringify(base));
@@ -505,17 +506,46 @@ function applyDevConfig(){
   const chatBtn=document.getElementById('btnChat'); if(chatBtn) chatBtn.style.display=c.app.fiturChat?'':'none';
   const recent=document.getElementById('recentList'); if(recent){ recent.previousElementSibling.style.display=c.app.fiturRiwayat?'':'none'; recent.style.display=c.app.fiturRiwayat?'':'none'; }
   renderBanner();
-  // id & vip
+  // identitas pengguna dari panel
   const uid=localStorage.getItem('rv_uid');
   const me=(c.users||[]).find(u=>u.id===uid);
   const nmEl=document.getElementById('meName');
-  if(me&&nmEl){
-    let extra='';
-    if(me.vip) extra+=' <span class="tagv">VIP</span>';
-    if(me.role&&me.role!=='user') extra+=' <span class="tagr">'+esc(String(me.role).toUpperCase())+'</span>';
-    nmEl.innerHTML=esc(localStorage.getItem('rv_name')||'RAPS')+' <span class="gender">&#9794;</span>'+extra;
-    const st=document.getElementById('stFollow'); // koin
+  const banned=(c.banned||[]).some(b=>b.id===uid&&(!b.until||b.until>Date.now()));
+  if(banned){
+    let bb=document.getElementById('banBar');
+    if(!bb){ bb=document.createElement('div'); bb.id='banBar'; bb.className='maint'; bb.style.background='linear-gradient(90deg,#ef4444,#b91c1c)'; bb.style.color='#fff'; document.body.appendChild(bb); }
+    bb.textContent='Akun kamu diblokir. Hubungi admin.';
+    const bc=document.getElementById('btnCreate'), bj=document.getElementById('btnJoin');
+    if(bc) bc.disabled=true; if(bj) bj.disabled=true;
   }
+  if(nmEl){
+    let extra='';
+    if(me){
+      if(me.vip) extra+=' <span class="tagv">'+esc(me.vip===true?'VIP':me.vip)+'</span>';
+      if(me.role&&me.role!=='user') extra+=' <span class="tagr">'+esc(String(me.role).toUpperCase())+'</span>';
+      const tg=(c.tags||[]).find(t=>t.id===me.tag);
+      if(tg){ extra+=' <span class="tagv" style="background:linear-gradient(135deg,#e0457b,#8a1b5f);color:#fff">'+esc(tg.nama)+'</span>'; }
+      if(me.idc){ const idEl=document.getElementById('meId'); if(idEl) idEl.textContent=me.idc; }
+      const fr=(c.frames||[]).find(f=>f.id===me.frame);
+      const ring=document.querySelector('.pfp-wrap');
+      if(ring&&fr){ ring.style.boxShadow='0 0 0 3px #f5c05a,0 0 22px rgba(245,192,90,.9)'; ring.title=fr.nama; }
+      const stF=document.getElementById('stFollow');
+    }
+    nmEl.innerHTML=esc(localStorage.getItem('rv_name')||'RAPS')+' <span class="gender">&#9794;</span>'+extra;
+  }
+  renderGames();
+}
+function renderGames(){
+  const c=DEV.cfg; if(!c) return;
+  const body=document.querySelector('#tabMe .body'); if(!body) return;
+  let box=document.getElementById('gameBox');
+  const gs=c.games||[];
+  if(!gs.length){ if(box) box.remove(); return; }
+  if(!box){
+    box=document.createElement('div'); box.id='gameBox'; box.className='gbox';
+    const tools=body.querySelector('.tools'); body.insertBefore(box,tools?tools.nextSibling:null);
+  }
+  box.innerHTML='<h3>Game</h3><div class="ggrid">'+gs.map(g=>'<a class="gi" href="'+esc(g.url)+'" target="_blank" rel="noopener"><span class="gi-ic">'+(g.icon?'<img src="'+esc(g.icon)+'" alt="">':'&#127918;')+'</span><i>'+esc(g.nama)+'</i></a>').join('')+'</div>';
 }
 function renderBanner(){
   const c=DEV.cfg; if(!c) return;

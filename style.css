@@ -288,3 +288,11 @@ body{
 .bnr-track{display:flex;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .bnr-i{flex:0 0 100%;display:block;aspect-ratio:3/1}
 .bnr-i img{width:100%;height:100%;object-fit:cover;display:block}
+
+.gbox{background:linear-gradient(160deg,#3b1a5c,#321450);border-radius:22px;padding:16px 14px;border:1px solid rgba(255,255,255,.06)}
+.gbox h3{font-size:17px;font-weight:700;padding:0 6px 12px}
+.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gi{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#fff}
+.gi-ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:24px;overflow:hidden;background:linear-gradient(150deg,#7a35b8,#4a1a78);border:1.5px solid rgba(255,214,120,.55)}
+.gi-ic img{width:100%;height:100%;object-fit:cover}
+.gi i{font-style:normal;font-size:11px;text-align:center}
