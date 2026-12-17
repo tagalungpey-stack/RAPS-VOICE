@@ -445,23 +445,50 @@ function addRecent(code,host){
   list.unshift({code,host:!!host,ts:Date.now()});
   localStorage.setItem('rv_recent',JSON.stringify(list.slice(0,8)));
 }
+let rvSort='hot', rvFeed='mine';
+
+function renderRanks(list){
+  const box=document.getElementById('rvRanks'); if(!box) return;
+  const top=(list||[]).slice(0,3);
+  box.innerHTML='';
+  for(let i=0;i<3;i++){
+    const r=top[i];
+    const d=document.createElement('div'); d.className='rv-rk';
+    const nm=r?String(r.code||'R') : '?';
+    d.innerHTML='<i>'+(i+1)+'</i><div class="rv-av" style="'+(r?'':'opacity:.4')+'">'+esc(nm[0])+'</div><span>'+(r?('Room '+esc(nm)):'kosong')+'</span>';
+    box.appendChild(d);
+  }
+}
+
 function renderRecent(){
-  const box=$('recentList'); if(!box) return;
-  const list=getRecent();
-  if(!list.length){ box.innerHTML='<div class="none">Belum ada riwayat. Buat room pertamamu.</div>'; return; }
+  const box=document.getElementById('recentList'); if(!box) return;
+  const empty=document.getElementById('rvEmpty');
+  let list=getRecent();
+  if(rvFeed==='mine') list=list.filter(r=>r.host);
+  list=list.slice().sort((a,b)=> rvSort==='new' ? (b.ts-a.ts) : ((b.visits||1)-(a.visits||1) || b.ts-a.ts));
+  if(!list.length){ box.innerHTML=''; if(empty) empty.classList.remove('hidden'); renderRanks([]); return; }
+  if(empty) empty.classList.add('hidden');
   box.innerHTML='';
   list.forEach(r=>{
-    const d=document.createElement('div'); d.className='rrow';
+    const d=document.createElement('div'); d.className='rv-room';
     const mins=Math.max(1,Math.round((Date.now()-r.ts)/60000));
     const ago=mins<60?mins+' mnt lalu':(mins<1440?Math.round(mins/60)+' jam lalu':Math.round(mins/1440)+' hari lalu');
-    d.innerHTML='<div class="ri">'+esc(r.code[0])+'</div><div><b>'+esc(r.code)+'</b><span>'+(r.host?'Room kamu':'Bergabung')+' · '+ago+'</span></div><em>'+(r.host?'Buka':'Masuk')+'</em>';
+    d.innerHTML='<div class="rv-room-av">'+esc(String(r.code||'R')[0])+'</div>'+
+      '<div class="rv-room-tx"><b>Room '+esc(r.code)+'</b><span>'+(r.host?'Room kamu':'Bergabung')+' &middot; '+ago+'</span></div>'+
+      '<i class="rv-room-go">'+(r.host?'Buka':'Masuk')+'</i>';
     d.onclick=()=>{
-      if(r.host){ toast('Room host hanya aktif saat kamu membuatnya'); return; }
-      $('joinBox').classList.remove('hidden'); $('inCode').value=r.code; $('inCode').focus();
+      openSheet();
+      if(r.host){ toast('Room host hanya aktif saat kamu membuatnya'); }
+      else { document.getElementById('joinBox').classList.remove('hidden'); const ic=document.getElementById('inCode'); ic.value=r.code; ic.focus(); }
     };
     box.appendChild(d);
   });
+  renderRanks(list);
 }
+
+function openSheet(){ const sh=document.getElementById('rvSheet'); if(sh) sh.classList.remove('hidden'); }
+function closeSheet(){ const sh=document.getElementById('rvSheet'); if(sh) sh.classList.add('hidden'); }
+
 loadProfile();
 renderRecent();
 
@@ -504,7 +531,8 @@ function applyDevConfig(){
   }else if(mb) mb.remove();
   // fitur
   const chatBtn=document.getElementById('btnChat'); if(chatBtn) chatBtn.style.display=c.app.fiturChat?'':'none';
-  const recent=document.getElementById('recentList'); if(recent){ recent.previousElementSibling.style.display=c.app.fiturRiwayat?'':'none'; recent.style.display=c.app.fiturRiwayat?'':'none'; }
+  const recent=document.getElementById('recentList'), sorts=document.querySelector('.rv-sorts');
+  [recent,sorts].forEach(el=>{ if(el) el.style.display=c.app.fiturRiwayat?'':'none'; });
   renderBanner();
   // identitas pengguna dari panel
   const uid=localStorage.getItem('rv_uid');
@@ -593,5 +621,24 @@ if(savedName){ $('inName').value=savedName; }
       setMsg('Kamu diundang ke room '+r);
     }
   }catch(e){}
+})();
+/* ================= BERANDA: sheet, filter, chip ================= */
+(function(){
+  const fab=document.getElementById('rvFab');
+  if(fab) fab.onclick=openSheet;
+  const x=document.getElementById('rvSheetClose'); if(x) x.onclick=closeSheet;
+  const bg=document.querySelector('.rv-sheetbg'); if(bg) bg.onclick=closeSheet;
+  document.querySelectorAll('.rv-feed').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.rv-feed').forEach(o=>o.classList.toggle('active',o===b));
+    rvFeed=b.dataset.feed; renderRecent();
+  }));
+  document.querySelectorAll('.rv-chip').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.rv-chip').forEach(o=>o.classList.toggle('active',o===b));
+    rvSort=b.dataset.sort; renderRecent();
+  }));
+  const bell=document.getElementById('rvBell'); if(bell) bell.onclick=()=>toast('Belum ada notifikasi baru');
+  const s=document.getElementById('rvSearch'); if(s) s.onclick=()=>toast('Pencarian room segera hadir');
+  const h=document.getElementById('rvHome'); if(h) h.onclick=()=>{ renderRecent(); window.scrollTo(0,0); const t=document.getElementById('tabRoom'); if(t) t.scrollTop=0; };
+  renderRecent();
 })();
 })();

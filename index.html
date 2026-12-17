@@ -8,47 +8,137 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="app">
 
-<!-- ================= TAB: ROOM ================= -->
+<!-- ================= TAB: ROOM (BERANDA) ================= -->
 <section id="tabRoom" class="tab">
-  <div class="tophead">
-    <h2>Room</h2>
-    <span class="pill">Live</span>
+  <header class="rv-top">
+    <button class="rv-ic" id="rvBell" aria-label="Notifikasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <i class="rv-dot"></i>
+    </button>
+    <nav class="rv-feeds">
+      <button class="rv-feed active" data-feed="mine">Milikku</button>
+      <button class="rv-feed" data-feed="hot">Panas</button>
+    </nav>
+    <div class="rv-topr">
+      <button class="rv-ic" id="rvSearch" aria-label="Cari">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="rv-ic" id="rvHome" aria-label="Beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="rv-banner">
+    <div class="rv-banner-arch"></div>
+    <span class="rv-crown">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 46l4-26 13 11 7-15 7 15 13-11 4 26z" fill="url(#g1)"/><rect x="8" y="48" width="48" height="6" rx="3" fill="url(#g1)"/><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f0c96a"/><stop offset="1" stop-color="#b98a2e"/></linearGradient></defs></svg>
+    </span>
+    <div class="rv-btx">
+      <b>Weekly Star</b>
+      <span>Room paling ramai minggu ini</span>
+    </div>
+    <span class="rv-bmic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>
+    </span>
   </div>
 
-  <div class="namebox">
+  <div class="rv-duo">
+    <div class="rv-card">
+      <div class="rv-ch"><b>TOP Ranking</b><em>semua</em></div>
+      <div class="rv-ranks" id="rvRanks"></div>
+    </div>
+    <div class="rv-card">
+      <div class="rv-ch"><b>TOP Family</b><em>semua</em></div>
+      <div class="rv-podium">
+        <svg viewBox="0 0 120 70" aria-hidden="true">
+          <rect x="44" y="18" width="32" height="44" rx="4" fill="#2a2333" stroke="rgba(233,196,106,.45)"/>
+          <rect x="8" y="34" width="32" height="28" rx="4" fill="#231d2b" stroke="rgba(233,196,106,.28)"/>
+          <rect x="80" y="42" width="32" height="20" rx="4" fill="#231d2b" stroke="rgba(233,196,106,.28)"/>
+          <text x="60" y="44" font-size="15" font-weight="700" fill="#e9c46a" text-anchor="middle">1</text>
+          <text x="24" y="52" font-size="12" font-weight="700" fill="#8a7f9c" text-anchor="middle">2</text>
+          <text x="96" y="57" font-size="12" font-weight="700" fill="#8a7f9c" text-anchor="middle">3</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv-sorts">
+    <button class="rv-chip active" data-sort="hot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5"/><path d="M12 21a3 3 0 0 0 3-3c0-2-3-5-3-5s-3 3-3 5a3 3 0 0 0 3 3z"/></svg>
+      Panas
+    </button>
+    <button class="rv-chip" data-sort="new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>
+      Baru
+    </button>
+  </div>
+
+  <div id="recentList" class="rv-list"></div>
+
+  <div class="rv-empty" id="rvEmpty">
+    <svg class="rv-fox" viewBox="0 0 140 150" aria-hidden="true">
+      <ellipse cx="70" cy="139" rx="34" ry="6" fill="rgba(233,196,106,.14)"/>
+      <path d="M38 40C30 18 40 8 46 6c6 10 8 22 7 30z" fill="#e8d6bf" stroke="#c9b394" stroke-width="2"/>
+      <path d="M102 40c8-22-2-32-8-34-6 10-8 22-7 30z" fill="#e8d6bf" stroke="#c9b394" stroke-width="2"/>
+      <path d="M42 36c-4-14 2-20 5-21 4 7 5 14 5 19z" fill="#f0b9b0"/>
+      <path d="M98 36c4-14-2-20-5-21-4 7-5 14-5 19z" fill="#f0b9b0"/>
+      <ellipse cx="70" cy="52" rx="30" ry="27" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <ellipse cx="59" cy="49" rx="3.6" ry="4.4" fill="#2b2233"/>
+      <ellipse cx="81" cy="49" rx="3.6" ry="4.4" fill="#2b2233"/>
+      <circle cx="60.2" cy="47.6" r="1.2" fill="#fff"/>
+      <circle cx="82.2" cy="47.6" r="1.2" fill="#fff"/>
+      <path d="M70 57l-3.4 3.4h6.8z" fill="#3b2f45"/>
+      <path d="M64 65q6 5 12 0" stroke="#3b2f45" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="45" cy="58" rx="5" ry="3.2" fill="rgba(240,150,150,.35)"/>
+      <ellipse cx="95" cy="58" rx="5" ry="3.2" fill="rgba(240,150,150,.35)"/>
+      <path d="M52 78h36l6 44a6 6 0 0 1-6 6H52a6 6 0 0 1-6-6z" fill="#3f6fd8" stroke="#2f56ab" stroke-width="2"/>
+      <path d="M60 78q10 10 20 0" fill="#fff" opacity=".92"/>
+      <circle cx="70" cy="94" r="4.2" fill="#e9c46a"/>
+      <rect x="26" y="86" width="16" height="26" rx="8" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <rect x="98" y="86" width="16" height="26" rx="8" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <path d="M104 118q22 6 20 24-14 2-24-12z" fill="#f3e4cf" stroke="#d8c2a4" stroke-width="2"/>
+      <path d="M124 142q6 2 8-2-2-6-8-6z" fill="#fff"/>
+    </svg>
+    <p>Tidak ada data</p>
+    <span>Buat room pertamamu dan ajak teman masuk.</span>
+  </div>
+
+  <button id="rvFab" class="rv-fab" aria-label="Buat room">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</section>
+
+<!-- ================= SHEET BUAT / GABUNG ================= -->
+<div id="rvSheet" class="rv-sheetwrap hidden">
+  <div class="rv-sheetbg"></div>
+  <div class="rv-sheet">
+    <div class="rv-grab"></div>
+    <b class="rv-sheet-t">Mulai room suara</b>
     <label class="lbl">Nama kamu</label>
     <input id="inName" class="inp" maxlength="16" placeholder="misal: Pey" autocomplete="off">
-  </div>
-
-  <div class="bigbtns">
-    <button id="btnCreate" class="bigcard create">
-      <span class="bc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span>
-      <b>Buat Room</b><span>Mulai ruang suara baru</span>
+    <button id="btnCreate" class="rv-gold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+      Buat Room
     </button>
-    <button id="btnJoinMode" class="bigcard join">
-      <span class="bc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></span>
-      <b>Gabung</b><span>Masuk pakai kode</span>
-    </button>
+    <button id="btnJoinMode" class="rv-ghost">Gabung pakai kode</button>
+    <div id="joinBox" class="joinbox hidden">
+      <input id="inCode" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off">
+      <button id="btnJoin" class="btn gold">Masuk</button>
+    </div>
+    <p id="msg" class="msg"></p>
+    <button id="rvSheetClose" class="rv-x">Tutup</button>
   </div>
-
-  <div id="joinBox" class="joinbox hidden">
-    <input id="inCode" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off">
-    <button id="btnJoin" class="btn gold">Masuk</button>
-  </div>
-  <p id="msg" class="msg"></p>
-
-  <div class="sect">Riwayat room</div>
-  <div id="recentList" class="recent"></div>
-</section>
+</div>
 
 <!-- ================= TAB: MOMENT ================= -->
 <section id="tabMoment" class="tab">
-  <div class="tophead"><h2>Moment</h2></div>
+  <div class="tophead"><h2>Moments</h2></div>
   <div class="empty">
     <div class="em-ic">&#10024;</div>
     <b>Belum ada moment</b>
@@ -58,7 +148,7 @@
 
 <!-- ================= TAB: MESSAGE ================= -->
 <section id="tabMessage" class="tab">
-  <div class="tophead"><h2>Message</h2></div>
+  <div class="tophead"><h2>Pesan</h2></div>
   <div class="empty">
     <div class="em-ic">&#128172;</div>
     <b>Belum ada pesan</b>
@@ -158,10 +248,10 @@
 <!-- ================= NAV BAWAH ================= -->
 <nav class="nav">
   <div class="nav-frame"></div>
-  <button class="nb" data-tab="tabRoom"><span class="nb-ic n-room"></span><i>Room</i></button>
-  <button class="nb" data-tab="tabMoment"><span class="nb-ic n-moment"></span><i>Moment</i></button>
-  <button class="nb" data-tab="tabMessage"><span class="nb-ic n-msg"></span><i>Message</i><em id="nbBadge" class="nbadge hidden">0</em></button>
-  <button class="nb active" data-tab="tabMe"><span class="nb-ic n-me"></span><i>Me</i></button>
+  <button class="nb" data-tab="tabRoom"><span class="nb-ic n-room"></span><i>Kamar</i></button>
+  <button class="nb" data-tab="tabMoment"><span class="nb-ic n-moment"></span><i>Moments</i></button>
+  <button class="nb" data-tab="tabMessage"><span class="nb-ic n-msg"></span><i>Pesan</i><em id="nbBadge" class="nbadge hidden">0</em></button>
+  <button class="nb active" data-tab="tabMe"><span class="nb-ic n-me"></span><i>Milikku</i></button>
 </nav>
 
 </div>
@@ -216,6 +306,6 @@
 <div id="toast" class="toast"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
