@@ -38,7 +38,12 @@ async function rvLoadAccount() {
   try {
     const nama = localStorage.getItem('rv_name') || '';
     const j = await rvApi({ action: 'account', uid: rvUid(), nama });
-    if (j.ok) { RV_ACC = j.account; localStorage.setItem('rv_acc', JSON.stringify(RV_ACC)); rvApplyAccount(); }
+    if (j.ok) {
+      RV_ACC = j.account;
+      localStorage.setItem('rv_acc', JSON.stringify(RV_ACC));
+      rvApplyAccount();
+      try { if (window.RV && RV.renderRoster) RV.renderRoster(); } catch (e) {}
+    }
   } catch (e) {}
   return RV_ACC;
 }

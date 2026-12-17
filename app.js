@@ -17,6 +17,9 @@ const analysers={};      // peerId -> {an, data}
 let meterRAF=null, hostConn=null;
 
 function rvtUid(){ try{ return localStorage.getItem('rv_uid')||''; }catch(e){ return ''; } }
+function rvtRole(){ try{ return (typeof RV_ACC!=='undefined'&&RV_ACC&&RV_ACC.role)||'user'; }catch(e){ return 'user'; } }
+function canManageSeats(){ const r=rvtRole(); return r==='owner'||r==='admin'; }
+const lockedSeats=new Set();
 
 /* ---------- util ---------- */
 const rid=n=>{let s='';const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let i=0;i<n;i++)s+=c[(Math.random()*c.length)|0];return s;};
@@ -110,7 +113,8 @@ function renderRoster(){
     const id=bySeat[i];
     const p=id?(roster[id]||{}):null;
     const el=document.createElement('div');
-    el.className='seat'+(id?' taken tile':'')+(id===myId?' me':'');
+    const locked=lockedSeats.has(i);
+    el.className='seat'+(id?' taken tile':'')+(id===myId?' me':'')+(locked?' locked':'');
     if(id) el.dataset.id=id;
     el.dataset.seat=i;
     let inner='<div class="seat-c">';
@@ -118,14 +122,20 @@ function renderRoster(){
       inner+='<span class="seat-ring"></span><div class="seat-av">'+esc(initials(p.name))+'</div>';
       if(p.host) inner+='<span class="seat-host">HOST</span>';
       if(!p.mic) inner+='<span class="seat-mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg></span>';
+      if(p.role==='owner'||p.role==='admin') inner+='<span class="seat-role'+(p.role==='owner'?' owner':'')+'">'+(p.role==='owner'?'OWNER':'ADMIN')+'</span>';
     }else{
       inner+='<span class="seat-ring"></span><div class="seat-empty '+(i===0?'mc':'')+'">'+(i===0?SEAT_SVG_MIC:SEAT_SVG_SOFA)+'</div>';
     }
+    if(locked) inner+='<span class="seat-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>';
     inner+='</div><b class="seat-n">'+(id?esc((p.name||'Tamu')):SEAT_LABEL[i])+'</b>'+
            '<span class="seat-s"><i></i>'+(id?(p.score||0):0)+'</span>';
     el.innerHTML=inner;
     el.onclick=()=>{
-      if(id){ if(id===myId) toast('Itu kamu'); else toast(esc(p.name||'Tamu')+' ada di kursi '+SEAT_LABEL[i]); return; }
+      if(id){
+        if(canManageSeats() && window.RVTools && RVTools.seatMenu){ RVTools.seatMenu(id); return; }
+        if(id===myId) toast('Itu kamu'); else toast(esc(p.name||'Tamu')+' ada di kursi '+SEAT_LABEL[i]);
+        return;
+      }
       moveSeat(i);
     };
     grid.appendChild(el);
@@ -138,6 +148,7 @@ function renderRoster(){
 function moveSeat(i){
   const taken=Object.keys(seatMap).some(id=>seatMap[id]===i);
   if(taken) return;
+  if(lockedSeats.has(i) && !canManageSeats()){ toast('Kursi ini dikunci admin'); return; }
   seatMap[myId]=i;
   if(roster[myId]) roster[myId].seat=i;
   renderRoster();
@@ -147,11 +158,48 @@ function moveSeat(i){
   toast('Pindah ke kursi '+SEAT_LABEL[i]);
 }
 
+function setSeatLock(seat,on){
+  if(!canManageSeats()){ toast('Hanya admin dan owner yang bisa mengunci kursi'); return false; }
+  seat=+seat;
+  if(seat<0||seat>=8) return false;
+  if(on) lockedSeats.add(seat); else lockedSeats.delete(seat);
+  renderRoster();
+  const msg={t:'seatlock',seat,on:!!on};
+  if(isHost) broadcastRoster();
+  else if(hostConn&&hostConn.open) try{hostConn.send(msg);}catch(e){}
+  toast(on?('Kursi '+SEAT_LABEL[seat]+' dikunci'):('Kunci kursi '+SEAT_LABEL[seat]+' dibuka'));
+  return true;
+}
+
+function doMoveUser(id,to){
+  to=+to;
+  if(!id||to<0||to>=8) return;
+  const now=seatMap[id];
+  if(now==null||now===to) return;
+  const other=Object.keys(seatMap).find(k=>k!==id&&seatMap[k]===to);
+  seatMap[id]=to;
+  if(roster[id]) roster[id].seat=to;
+  if(other){ seatMap[other]=now; if(roster[other]) roster[other].seat=now; }
+  renderRoster();
+  if(isHost) broadcastRoster();
+}
+
+function moveUserBy(id,dir){
+  if(!canManageSeats()){ toast('Hanya admin dan owner yang bisa menggeser kursi'); return; }
+  const now=seatMap[id];
+  if(now==null){ toast('Peserta belum duduk'); return; }
+  const to=now+ (dir<0?-1:1);
+  if(to<0||to>=8){ toast('Sudah di kursi paling '+(dir<0?'atas':'bawah')); return; }
+  doMoveUser(id,to);
+  if(!isHost && hostConn && hostConn.open) try{hostConn.send({t:'move',id,to});}catch(e){}
+  toast('Pindah ke kursi '+SEAT_LABEL[to]);
+}
+
 /* ---------- koneksi peer ---------- */
 function openRoom(code,name,host){
   roomCode=code; myName=name; isHost=host;
   myId=(isHost?HOST_PREFIX+code:('rapsvoice-'+rid(10)));
-  roster[myId]={name:myName,mic:true,host:isHost,seat:isHost?0:undefined};
+  roster[myId]={name:myName,mic:true,host:isHost,seat:isHost?0:undefined,role:rvtRole(),uid:rvtUid()};
   if(isHost) seatMap[myId]=0;
   renderRoster();
   $('roomCode').textContent=code;
@@ -220,7 +268,7 @@ function connectToHost(){
   dataConns[target]=hostConn;
   hostConn.on('open',()=>{
     status('tersambung');
-    hostConn.send({t:'hello',name:myName,uid:rvtUid()});
+    hostConn.send({t:'hello',name:myName,uid:rvtUid(),role:rvtRole()});
   });
   hostConn.on('data',d=>onData(target,d));
   hostConn.on('close',()=>{ status('koneksi terputus'); dropPeer(target); });
@@ -232,7 +280,7 @@ function onData(from,d){
   if(!d||typeof d!=='object') return;
   if(window.RVTools&&RVTools.onData(from,d)) return;
   if(d.t==='hello'&&isHost){
-    roster[from]={name:(d.name||'Tamu').slice(0,16),mic:true,host:false,uid:d.uid||''};
+    roster[from]={name:(d.name||'Tamu').slice(0,16),mic:true,host:false,uid:d.uid||'',role:d.role||'user'};
     renderRoster();
     broadcastRoster();
     pushChat({who:'sistem',text:(roster[from].name+' masuk room'),ts:Date.now(),sys:true});
@@ -243,6 +291,7 @@ function onData(from,d){
     Object.keys(roster).forEach(id=>{ if(id!==myId && !d.ids.includes(id)) delete roster[id]; });
     d.ids.forEach(id=>{ if(id!==myId){ roster[id]=d.info[id]||{name:'Tamu',mic:true}; if(d.info[id]&&d.info[id].seat!=null) seatMap[id]=d.info[id].seat; } });
     Object.keys(seatMap).forEach(id=>{ if(id!==myId && !d.ids.includes(id)) delete seatMap[id]; });
+    if(Array.isArray(d.locks)){ lockedSeats.clear(); d.locks.forEach(s=>lockedSeats.add(+s)); }
     renderRoster();
     meshAudio();
     return;
@@ -263,6 +312,19 @@ function onData(from,d){
     pushChat({who:d.name||'Tamu',text:d.text,ts:d.ts||Date.now(),mine:false});
     return;
   }
+  if(d.t==='seatlock' && isHost){
+    const r=(roster[from]&&roster[from].role)||'user';
+    if(r==='admin'||r==='owner'){
+      const seat=+d.seat;
+      if(seat>=0&&seat<8){ if(d.on) lockedSeats.add(seat); else lockedSeats.delete(seat); broadcastRoster(); }
+    }
+    return;
+  }
+  if(d.t==='move' && isHost){
+    const r=(roster[from]&&roster[from].role)||'user';
+    if(r==='admin'||r==='owner') doMoveUser(d.id,d.to);
+    return;
+  }
   if(d.t==='full'){ setMsg('Room penuh.'); toast('Room penuh'); leaveRoom(); return; }
   if(d.t==='bye'){
     dropPeer(from);
@@ -272,10 +334,10 @@ function onData(from,d){
 function broadcastRoster(){
   if(!isHost) return;
   const ids=Object.keys(roster);
-  const info={}; ids.forEach(id=>info[id]={name:roster[id].name,mic:roster[id].mic,host:!!roster[id].host,seat:seatMap[id],uid:roster[id].uid||''});
+  const info={}; ids.forEach(id=>info[id]={name:roster[id].name,mic:roster[id].mic,host:!!roster[id].host,seat:seatMap[id],uid:roster[id].uid||'',role:roster[id].role||'user'});
   Object.keys(dataConns).forEach(id=>{
     const c=dataConns[id];
-    if(c&&c.open) try{c.send({t:'roster',ids,info});}catch(e){}
+    if(c&&c.open) try{c.send({t:'roster',ids,info,locks:Array.from(lockedSeats)});}catch(e){}
   });
   meshAudio();
 }
@@ -736,6 +798,10 @@ if(savedName){ $('inName').value=savedName; }
     get hostConn(){return hostConn;},
     get uid(){ return rvtUid(); },
     pushChat, broadcastRoster, setMic, leaveRoom, openRoom,
+    canManageSeats, setSeatLock, moveUserBy, doMoveUser,
+    get lockedSeats(){ return Array.from(lockedSeats); },
+    get myRole(){ return rvtRole(); },
+    seatLabel(i){ return SEAT_LABEL[i]; },
     renderRoster(){ renderRoster(); }
   };
 })();

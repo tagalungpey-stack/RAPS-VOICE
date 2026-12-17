@@ -122,8 +122,20 @@ function tkRenderUsers(){
   const box=$('tkUsers'); if(!box) return;
   const q=(($('tkCari')&&$('tkCari').value)||'').toLowerCase();
   const list=TK_USERS.filter(u=>!q||(u.nama||'').toLowerCase().includes(q)||String(u.uid).toLowerCase().includes(q));
-  box.innerHTML=list.length?list.map(u=>'<div class="item"><div class="av">'+esc(ini(u.nama))+'</div><div class="tx"><b>'+esc(u.nama)+'</b><span>'+esc(u.uid)+' · '+(u.ransel||[]).length+' item ransel</span></div><span class="chip green">'+num(u.coin).toLocaleString('id-ID')+' coin</span><button class="x" data-tkpick="'+esc(u.uid)+'">&#9998;</button></div>').join(''):'<div class="empty">Belum ada akun yang masuk.</div>';
+  const ROLES=[['user','User'],['admin','Admin'],['owner','Owner']];
+  box.innerHTML=list.length?list.map(u=>{
+    const role=u.role||'user';
+    const chip='<span class="role-chip '+role+'">'+role.toUpperCase()+'</span>';
+    const sel='<select class="role-sel" data-role-for="'+esc(u.uid)+'">'+ROLES.map(r=>'<option value="'+r[0]+'"'+(role===r[0]?' selected':'')+'>'+r[1]+'</option>').join('')+'</select>';
+    return '<div class="item"><div class="av">'+esc(ini(u.nama))+'</div><div class="tx"><b>'+esc(u.nama)+' '+chip+'</b><span>'+esc(u.uid)+' · '+(u.ransel||[]).length+' item ransel</span></div><span class="chip green">'+num(u.coin).toLocaleString('id-ID')+' coin</span>'+sel+'<button class="x" data-tkpick="'+esc(u.uid)+'">&#9998;</button></div>';
+  }).join(''):'<div class="empty">Belum ada akun yang masuk.</div>';
   box.querySelectorAll('[data-tkpick]').forEach(b=>b.onclick=()=>{ $('tkUid').value=b.dataset.tkpick; toast('Akun dipilih'); });
+  box.querySelectorAll('[data-role-for]').forEach(s=>s.onchange=async()=>{
+    const uidv=s.dataset.roleFor, role=s.value;
+    const j=await tkApi({action:'panelRole',uid:uidv,role});
+    if(j.ok){ toast('Peran '+role+' tersimpan'); tkLoad(); }
+    else toast('Gagal: '+(j.error||''));
+  });
 }
 async function tkLoad(){
   const a=await tkApi({action:'panelUsers'});

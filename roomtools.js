@@ -441,6 +441,44 @@
     setTimeout(() => d.remove(), 3200);
   }
 
+  /* ---------- menu kursi (admin/owner) ---------- */
+  function seatMenu(peerId) {
+    if (!(window.RV && RV.canManageSeats && RV.canManageSeats())) {
+      toastRoom('Hanya admin dan owner yang bisa mengatur kursi');
+      return;
+    }
+    const r = (window.RV && RV.roster) || {};
+    const sm = (window.RV && RV.seatMap) || {};
+    const p = r[peerId] || {};
+    const seat = sm[peerId];
+    if (seat == null) { toastRoom('Peserta belum duduk'); return; }
+    const locks = (window.RV && RV.lockedSeats) || [];
+    const locked = locks.indexOf(seat) >= 0;
+    openSheet('Atur Kursi',
+      '<div class="tf"><label>Peserta</label><div class="seat-who"><b>' + esc(p.name || 'Tamu') + '</b><span>Kursi ' + esc(RV.seatLabel(seat)) + '</span></div></div>' +
+      '<div class="tg2">' +
+      '<button class="tbtn" data-sa="up">Naikkan kursi</button>' +
+      '<button class="tbtn" data-sa="down">Turunkan kursi</button>' +
+      '<button class="tbtn ghost" data-sa="lock">' + (locked ? 'Buka kunci kursi' : 'Kunci kursi ini') + '</button>' +
+      '<button class="tbtn ghost" data-sa="lockall">Kunci semua kursi kosong</button>' +
+      '</div>' +
+      '<p class="tg-note">Geser kursi menukar posisi dengan peserta di kursi tujuan.</p>');
+    document.querySelectorAll('#toolBody [data-sa]').forEach((b) => {
+      b.onclick = () => {
+        const a = b.dataset.sa;
+        if (a === 'up') RV.moveUserBy(peerId, -1);
+        else if (a === 'down') RV.moveUserBy(peerId, 1);
+        else if (a === 'lock') RV.setSeatLock(seat, !locked);
+        else if (a === 'lockall') {
+          const used = Object.values(sm);
+          for (let i = 0; i < 8; i++) if (used.indexOf(i) < 0) RV.setSeatLock(i, true);
+          toastRoom('Semua kursi kosong dikunci');
+        }
+        closeSheet();
+      };
+    });
+  }
+
   /* ---------- data masuk ---------- */
   function onData(from, d) {
     if (d.t === 'roominfo') {
@@ -504,7 +542,7 @@
     }, 700);
   }
 
-  window.RVTools = { onData, sendInfo, isLocked: () => !!INFO.locked, openMenu, applyInfo, INFO };
+  window.RVTools = { onData, sendInfo, isLocked: () => !!INFO.locked, openMenu, applyInfo, INFO, seatMenu };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bindButtons(); watchRoom(); });
   else { bindButtons(); watchRoom(); }
 })();
