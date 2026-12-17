@@ -2,15 +2,28 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <title>RAPS VOICE</title>
 <meta name="theme-color" content="#2b1045">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
+<script>
+window.RV_BUILD='13';
+(function(){try{
+  var k='rv_build', old=localStorage.getItem(k);
+  localStorage.setItem(k,window.RV_BUILD);
+  if(old && old!==window.RV_BUILD && location.search.indexOf('v='+window.RV_BUILD)<0){
+    location.replace(location.pathname+'?v='+window.RV_BUILD);
+  }
+}catch(e){}})();
+</script>
 <div class="app">
 
 <!-- ================= TAB: ROOM (BERANDA) ================= -->
@@ -421,6 +434,7 @@
   </button>
   <i class="rt-meter"><i id="meterFill"></i></i>
   <span id="status" class="rt-status">menyiapkan...</span>
+  <span class="rt-ver">v13</span>
 
   <p id="alone" class="rt-alone">Ketuk tombol bagikan di atas untuk menyalin link undangan.</p>
 
@@ -444,8 +458,8 @@
 <div id="toast" class="toast"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.js?v=12"></script>
-<script src="cloud.js?v=3"></script>
-<script src="roomtools.js?v=4"></script>
+<script src="app.js?v=13"></script>
+<script src="cloud.js?v=13"></script>
+<script src="roomtools.js?v=13"></script>
 </body>
 </html>

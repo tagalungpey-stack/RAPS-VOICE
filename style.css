@@ -783,3 +783,5 @@ body{
   .rt-bar .rt-bic{width:48px}
   .rt-bar .rt-bic svg{width:24px;height:24px}
 }
+.rt-ver{position:absolute;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;font-size:8.5px;
+  letter-spacing:.4px;color:rgba(233,196,106,.55);pointer-events:none}
