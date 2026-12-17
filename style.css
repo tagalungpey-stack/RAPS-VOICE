@@ -753,3 +753,33 @@ body{
 .role-chip{padding:2px 7px;border-radius:6px;font-size:9px;font-weight:800;letter-spacing:.3px}
 .role-chip.owner{color:#fff;background:linear-gradient(135deg,#ffd36e,#c8202e)}
 .role-chip.admin{color:#06220f;background:linear-gradient(135deg,#8ef0b8,#22a35e)}
+
+/* ================= BAR BAWAH (gaya referensi) ================= */
+.rt-bar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-around;
+  gap:2px;padding:10px 8px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(10,7,8,0),rgba(10,7,8,.82) 42%,rgba(8,6,7,.94));
+  border-top:1px solid rgba(233,196,106,.16);backdrop-filter:blur(9px)}
+.rt-bar .rt-bic{width:56px;height:52px;border-radius:14px;background:none;border:none;color:rgba(255,255,255,.66);
+  display:grid;place-items:center;transition:color .15s,transform .12s}
+.rt-bar .rt-bic svg{width:27px;height:27px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+.rt-bar .rt-bic:active{transform:scale(.92)}
+.rt-bar .rt-bic.on{color:#f2c75a}
+.rt-bar .rt-bic .dot{top:10px;right:16px}
+.rt-bar .rt-badge{top:2px;right:10px;min-width:18px;height:17px;font-size:10px;border-width:1.5px}
+.rt-gamebar svg{width:29px;height:29px}
+.rt-mic{position:absolute;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:6;
+  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;
+  border:2px solid #f2c75a;background:radial-gradient(circle at 38% 30%,#2f8f55,#0f4a2a);
+  box-shadow:0 8px 20px -8px rgba(0,0,0,.9),0 0 16px rgba(242,199,90,.35)}
+.rt-mic svg{width:24px;height:24px}
+.rt-mic.off{background:radial-gradient(circle at 38% 30%,#ff8a8a,#9b1c1c);box-shadow:0 8px 20px -8px rgba(0,0,0,.9),0 0 16px rgba(239,68,68,.45)}
+.rt-mic:active{transform:scale(.94)}
+.rt-meter{position:absolute;left:16px;bottom:calc(88px + env(safe-area-inset-bottom));width:52px;height:4px;border-radius:99px;
+  background:rgba(255,255,255,.12);overflow:hidden;z-index:6}
+.rt-status{position:absolute;left:76px;right:88px;bottom:calc(96px + env(safe-area-inset-bottom));font-size:9.5px;line-height:1.3;
+  color:rgba(233,196,106,.72);padding:0;background:none;z-index:5;pointer-events:none;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){
+  .rt-bar .rt-bic{width:48px}
+  .rt-bar .rt-bic svg{width:24px;height:24px}
+}

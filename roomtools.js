@@ -522,6 +522,7 @@
     const menu = $('rtMenu'); if (menu) menu.onclick = openMenu;
     const game = $('rtGame'); if (game) game.onclick = openGame;
     const gift = $('rtGiftBox'); if (gift) gift.onclick = openGive;
+    const giftBar = $('rtGiftBar'); if (giftBar) giftBar.onclick = openGive;
     const rocket = $('rtRocket'); if (rocket) rocket.onclick = () => { openGame(); };
     const close = $('toolClose'); if (close) close.onclick = closeSheet;
     const bg = $('toolBg'); if (bg) bg.onclick = closeSheet;
@@ -542,7 +543,7 @@
     }, 700);
   }
 
-  window.RVTools = { onData, sendInfo, isLocked: () => !!INFO.locked, openMenu, applyInfo, INFO, seatMenu };
+  window.RVTools = { onData, sendInfo, isLocked: () => !!INFO.locked, openMenu, applyInfo, INFO, seatMenu, openGive, openGame };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bindButtons(); watchRoom(); });
   else { bindButtons(); watchRoom(); }
 })();
