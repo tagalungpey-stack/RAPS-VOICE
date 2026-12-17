@@ -40,24 +40,34 @@ const isHttp=u=>/^https?:\/\/.+/i.test(u||'');
 const isSvga=u=>/\.svga(\?|#|$)/i.test(u||'');
 
 /* ---------- login ---------- */
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
-let fails=0; localStorage.removeItem('rvdev_fail'), lockUntil=+localStorage.getItem('rvdev_lock')||0;
+const PIN_PLAIN='1933';
+async function sha(t){
+  if(!(window.crypto&&window.crypto.subtle)) return 'plain:'+t;
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+let fails=0, lockUntil=0;
+try{ localStorage.removeItem('rvdev_fail'); lockUntil=+localStorage.getItem('rvdev_lock')||0; }catch(e){}
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 async function tryLogin(){
   const now=Date.now();
   if(now<lockUntil){ $('lmsg').textContent='Terkunci '+Math.ceil((lockUntil-now)/1000)+' dtk'; return; }
   const pin=($('pin').value||'').trim(); if(!pin) return;
-  const h=await sha('rvdev::'+pin);
-  if(h===PIN_HASH){ fails=0; localStorage.setItem('rvdev_fail','0'); sessionStorage.setItem(SESS,'1'); enter(); }
+  let h='';
+  try{ h=await sha('rvdev::'+pin); }catch(e){ h='plain:rvdev::'+pin; }
+  if(h===PIN_HASH || (h==='plain:rvdev::'+pin && pin===PIN_PLAIN)){ fails=0; store.set('rvdev_fail','0'); try{sessionStorage.setItem(SESS,'1');}catch(e){} enter(); }
   else{
-    fails++; localStorage.setItem('rvdev_fail',String(fails)); $('lmsg').textContent='PIN salah ('+fails+')';
-    if(fails>=5){ lockUntil=Date.now()+60000*Math.min(30,fails-4); localStorage.setItem('rvdev_lock',String(lockUntil)); $('lmsg').textContent='Terlalu banyak percobaan. Terkunci sementara.'; }
+    fails++; store.set('rvdev_fail',String(fails)); $('lmsg').textContent='PIN salah ('+fails+')';
+    if(fails>=5){ lockUntil=Date.now()+60000*Math.min(30,fails-4); store.set('rvdev_lock',String(lockUntil)); $('lmsg').textContent='Terlalu banyak percobaan. Terkunci sementara.'; }
     $('pin').value='';
   }
 }
 function enter(){ $('login').classList.add('hidden'); $('shell').classList.remove('hidden'); refresh(); }
 $('btnLogin').onclick=tryLogin;
 $('pin').addEventListener('keydown',e=>{ if(e.key==='Enter') tryLogin(); });
-$('btnLogout').onclick=()=>{ sessionStorage.removeItem(SESS); location.reload(); };
+$('btnLogout').onclick=()=>{ try{sessionStorage.removeItem(SESS);}catch(e){} location.reload(); };
+const lv=document.getElementById('lver'); if(lv) lv.textContent='v8';
+document.addEventListener('DOMContentLoaded',()=>{ if(!$('btnLogin').onclick) $('btnLogin').onclick=tryLogin; });
 if(sessionStorage.getItem(SESS)==='1') enter();
 
 /* ---------- navigasi ---------- */
