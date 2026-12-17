@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const $=id=>document.getElementById(id);
-const PIN_HASH='0e2983f3989fd56ae930bd11805ada0c4c2d845bdf8066910844a3bee2012359';
+const PIN_HASH='afb90a2409faac0f75741481b1a37de5c15e5457fa74c09e69e9bddb5fcdc52e';
 const KEY='rvdev_cfg', SEEN='rvdev_seen', SESS='rvdev_sess';
 const DEFAULT={
   app:{nama:'RAPS VOICE',versi:'1.0.0',maintenance:false,pesanMaintenance:'Sedang perawatan, coba lagi nanti.',maxPeserta:8,fiturChat:true,fiturRiwayat:true},
@@ -41,7 +41,7 @@ const isSvga=u=>/\.svga(\?|#|$)/i.test(u||'');
 
 /* ---------- login ---------- */
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
-let fails=+localStorage.getItem('rvdev_fail')||0, lockUntil=+localStorage.getItem('rvdev_lock')||0;
+let fails=0; localStorage.removeItem('rvdev_fail'), lockUntil=+localStorage.getItem('rvdev_lock')||0;
 async function tryLogin(){
   const now=Date.now();
   if(now<lockUntil){ $('lmsg').textContent='Terkunci '+Math.ceil((lockUntil-now)/1000)+' dtk'; return; }
