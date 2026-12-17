@@ -24,7 +24,15 @@ function status(t){const s=$('status');if(s)s.textContent=t||'';}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 /* ---------- layar ---------- */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show');}
+function show(id){
+  if(id==='room'){ $('room').classList.add('show'); }
+  else if(id==='lobby'){ $('room').classList.remove('show'); }
+}
+function toast(t){
+  const el=$('toast'); if(!el) return;
+  el.textContent=t; el.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1700);
+}
 
 /* ---------- audio lokal ---------- */
 async function getMic(){
@@ -103,8 +111,9 @@ function openRoom(code,name,host){
   roster[myId]={name:myName,mic:true,host:isHost};
   renderRoster();
   $('roomCode').textContent=code;
-  $('roomTitle').textContent=isHost?'ROOM KAMU':'ROOM '+(name? '':'');
+  $('roomTitle').textContent=isHost?'ROOM KAMU':'ROOM';
   show('room');
+  addRecent(code,isHost);
   status('menghubungkan...');
 
   peer=new Peer(myId,{debug:1,config:ICE});
@@ -265,7 +274,7 @@ function pushChat(m){
   b.innerHTML=(m.mine?'':(m.sys?'':'<span class="who">'+esc(m.who)+'</span>'))+esc(m.text);
   list.appendChild(b);
   list.scrollTop=list.scrollHeight;
-  if(!$('chatPanel').classList.contains('open')&&!m.mine){ $('chatDot').classList.remove('hidden'); }
+  if(!$('chatPanel').classList.contains('open')&&!m.mine){ $('chatDot').classList.remove('hidden'); if(!m.sys){ unread++; updBadge(); } }
 }
 
 function sendChat(text){
@@ -320,6 +329,7 @@ $('btnJoinMode').onclick=()=>{
 $('btnCreate').onclick=async()=>{
   const name=($('inName').value||'').trim()||('Tamu'+((Math.random()*90+10)|0));
   localStorage.setItem('rv_name',name);
+  loadProfile();
   setMsg('');
   ensureAudioCtx();
   if(!localStream){ await getMic(); }
@@ -358,6 +368,100 @@ $('chatForm').onsubmit=e=>{
   $('chatInput').value='';
 };
 
+
+/* ================= PROFIL, TAB, RIWAYAT ================= */
+function loadProfile(){
+  let id=localStorage.getItem('rv_uid');
+  if(!id){ id=String(30000000+((Math.random()*9999999)|0)); localStorage.setItem('rv_uid',id); }
+  $('meId').textContent=id;
+  const nm=localStorage.getItem('rv_name')||'RAPS';
+  $('meName').innerHTML=esc(nm)+' <span class="gender">&#9794;</span>';
+  $('pfpInit').textContent=initials(nm);
+  const img=localStorage.getItem('rv_pfp');
+  if(img){ $('pfpImg').src=img; $('pfpImg').classList.add('has'); }
+  $('inName').value=localStorage.getItem('rv_name')||'';
+  $('stFollow').textContent=localStorage.getItem('rv_follow')||'0';
+  $('stFans').textContent=localStorage.getItem('rv_fans')||'0';
+  $('stVisit').textContent=localStorage.getItem('rv_visit')||'0';
+}
+function squarePhoto(file,cb){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const side=Math.min(im.width,im.height), sx=(im.width-side)/2, sy=(im.height-side)/2;
+      const c=document.createElement('canvas'); c.width=c.height=240;
+      c.getContext('2d').drawImage(im,sx,sy,side,side,0,0,240,240);
+      cb(c.toDataURL('image/jpeg',.82));
+    };
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+$('pfpFile').onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  squarePhoto(f,url=>{
+    try{ localStorage.setItem('rv_pfp',url); }catch(err){ toast('Foto terlalu besar'); return; }
+    $('pfpImg').src=url; $('pfpImg').classList.add('has'); toast('Foto profil diperbarui');
+  });
+};
+$('meIdBtn').onclick=()=>{
+  const t=$('meId').textContent;
+  const ok=()=>toast('ID disalin');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(ok); else ok();
+};
+$('meEdit').onclick=()=>{
+  const cur=localStorage.getItem('rv_name')||'';
+  const nn=(prompt('Ubah nama tampilan (maks 16 huruf):',cur)||'').trim().slice(0,16);
+  if(nn){ localStorage.setItem('rv_name',nn); loadProfile(); toast('Nama diperbarui'); }
+};
+document.querySelectorAll('[data-tool]').forEach(b=>{
+  b.addEventListener('click',()=>toast((b.dataset.tool||'Fitur')+' segera hadir'));
+});
+
+/* navigasi tab */
+function goTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('show',t.id===id));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  if(id==='tabRoom') renderRecent();
+  if(id==='tabMessage'){ unread=0; updBadge(); }
+}
+document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
+
+let unread=0;
+function updBadge(){
+  const el=$('nbBadge'); if(!el) return;
+  el.textContent=unread>9?'9+':String(unread);
+  el.classList.toggle('hidden',unread<=0);
+}
+
+/* riwayat room */
+function getRecent(){ try{ return JSON.parse(localStorage.getItem('rv_recent')||'[]'); }catch(e){ return []; } }
+function addRecent(code,host){
+  const list=getRecent().filter(r=>r.code!==code);
+  list.unshift({code,host:!!host,ts:Date.now()});
+  localStorage.setItem('rv_recent',JSON.stringify(list.slice(0,8)));
+}
+function renderRecent(){
+  const box=$('recentList'); if(!box) return;
+  const list=getRecent();
+  if(!list.length){ box.innerHTML='<div class="none">Belum ada riwayat. Buat room pertamamu.</div>'; return; }
+  box.innerHTML='';
+  list.forEach(r=>{
+    const d=document.createElement('div'); d.className='rrow';
+    const mins=Math.max(1,Math.round((Date.now()-r.ts)/60000));
+    const ago=mins<60?mins+' mnt lalu':(mins<1440?Math.round(mins/60)+' jam lalu':Math.round(mins/1440)+' hari lalu');
+    d.innerHTML='<div class="ri">'+esc(r.code[0])+'</div><div><b>'+esc(r.code)+'</b><span>'+(r.host?'Room kamu':'Bergabung')+' · '+ago+'</span></div><em>'+(r.host?'Buka':'Masuk')+'</em>';
+    d.onclick=()=>{
+      if(r.host){ toast('Room host hanya aktif saat kamu membuatnya'); return; }
+      $('joinBox').classList.remove('hidden'); $('inCode').value=r.code; $('inCode').focus();
+    };
+    box.appendChild(d);
+  });
+}
+loadProfile();
+renderRecent();
+
 window.addEventListener('beforeunload',()=>{ try{ if(peer) peer.destroy(); }catch(e){} });
 
 /* nama tersimpan */
@@ -370,6 +474,7 @@ if(savedName){ $('inName').value=savedName; }
     const q=new URLSearchParams(location.search);
     const r=(q.get('room')||'').trim().toUpperCase();
     if(r){
+      goTab('tabRoom');
       $('joinBox').classList.remove('hidden');
       $('inCode').value=r;
       setMsg('Kamu diundang ke room '+r);

@@ -4,57 +4,166 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <title>RAPS VOICE</title>
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#2b1045">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<div class="aurora"><i></i><i></i><i></i></div>
-<div class="noise"></div>
+<div class="app">
 
-<!-- ============ LOBBY ============ -->
-<main id="lobby" class="screen show">
-  <div class="brand">
-    <div class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/>
-        <path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>
-      </svg>
-    </div>
-    <h1>RAPS <span>VOICE</span></h1>
-    <p class="tag">Ruang suara langsung. Tanpa daftar, tanpa ribet.</p>
+<!-- ================= TAB: ROOM ================= -->
+<section id="tabRoom" class="tab">
+  <div class="tophead">
+    <h2>Room</h2>
+    <span class="pill">Live</span>
   </div>
 
-  <div class="card">
+  <div class="namebox">
     <label class="lbl">Nama kamu</label>
     <input id="inName" class="inp" maxlength="16" placeholder="misal: Pey" autocomplete="off">
-
-    <div class="row2">
-      <button id="btnCreate" class="btn primary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-        Buat Room
-      </button>
-      <button id="btnJoinMode" class="btn ghost">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-        Gabung
-      </button>
-    </div>
-
-    <div id="joinBox" class="joinbox hidden">
-      <input id="inCode" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off">
-      <button id="btnJoin" class="btn primary">Masuk</button>
-    </div>
-
-    <p id="msg" class="msg"></p>
   </div>
 
-  <p class="hint">Suara dikirim langsung antar perangkat (peer to peer). Gunakan headset untuk hasil terbaik.</p>
-</main>
+  <div class="bigbtns">
+    <button id="btnCreate" class="bigcard create">
+      <span class="bc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span>
+      <b>Buat Room</b><span>Mulai ruang suara baru</span>
+    </button>
+    <button id="btnJoinMode" class="bigcard join">
+      <span class="bc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></span>
+      <b>Gabung</b><span>Masuk pakai kode</span>
+    </button>
+  </div>
 
-<!-- ============ ROOM ============ -->
-<main id="room" class="screen">
+  <div id="joinBox" class="joinbox hidden">
+    <input id="inCode" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off">
+    <button id="btnJoin" class="btn gold">Masuk</button>
+  </div>
+  <p id="msg" class="msg"></p>
+
+  <div class="sect">Riwayat room</div>
+  <div id="recentList" class="recent"></div>
+</section>
+
+<!-- ================= TAB: MOMENT ================= -->
+<section id="tabMoment" class="tab">
+  <div class="tophead"><h2>Moment</h2></div>
+  <div class="empty">
+    <div class="em-ic">&#10024;</div>
+    <b>Belum ada moment</b>
+    <span>Fitur posting moment segera hadir.</span>
+  </div>
+</section>
+
+<!-- ================= TAB: MESSAGE ================= -->
+<section id="tabMessage" class="tab">
+  <div class="tophead"><h2>Message</h2></div>
+  <div class="empty">
+    <div class="em-ic">&#128172;</div>
+    <b>Belum ada pesan</b>
+    <span>Chat di dalam room tampil di layar room.</span>
+  </div>
+</section>
+
+<!-- ================= TAB: ME ================= -->
+<section id="tabMe" class="tab show">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-shade"></div>
+    <div class="profile">
+      <label class="pfp-wrap" for="pfpFile">
+        <img id="pfpImg" class="pfp" src="" alt="">
+        <span id="pfpInit" class="pfp-init">R</span>
+        <span class="pfp-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      </label>
+      <input id="pfpFile" type="file" accept="image/*" hidden>
+      <div class="pinfo">
+        <b id="meName">RAPS <span class="gender">&#9794;</span></b>
+        <button id="meIdBtn" class="meid">ID: <span id="meId">--------</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+      <button id="meEdit" class="chev-btn" aria-label="Edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="stats">
+      <div><b id="stFollow">0</b><span>Follow</span></div>
+      <div><b id="stFans">0</b><span>Fans</span></div>
+      <div><b id="stVisit">0</b><span>Visitors</span></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="tools">
+      <h3>General Tools</h3>
+      <div class="tgrid">
+        <button class="tool" data-tool="Wallet"><span class="ti ti-wallet"></span><i>Wallet</i></button>
+        <button class="tool" data-tool="Withdraw"><span class="ti ti-withdraw"></span><i>Withdraw</i></button>
+        <button class="tool" data-tool="Store"><span class="ti ti-store"></span><i>Store</i></button>
+        <button class="tool" data-tool="Backpack"><span class="ti ti-bag"></span><i>Backpack</i></button>
+        <button class="tool" data-tool="Level"><span class="ti ti-level"></span><i>Level</i></button>
+      </div>
+    </div>
+
+    <div class="duo">
+      <button class="promo vip" data-tool="VIP">
+        <div><b>VIP</b><span>More Privileges</span></div>
+        <span class="badge3d b-vip">VIP</span>
+      </button>
+      <button class="promo family" data-tool="Family">
+        <div><b>Family</b><span>A glorious group</span></div>
+        <span class="badge3d b-fam">&#9733;</span>
+      </button>
+    </div>
+
+    <button class="promo svip" data-tool="SVIP">
+      <div><b>SVIP</b><span>Super many SVIP privileges</span></div>
+      <span class="badge3d b-svip">SVIP</span>
+      <i class="rays"></i>
+    </button>
+
+    <button class="row-card" data-tool="Work Center">
+      <span class="rc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+      <b>Work Center</b>
+      <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <div class="list-card">
+      <button class="li" data-tool="Daily Task">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <b>Daily Task</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="li" data-tool="Customer Service">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg></span>
+        <b>RAPS Customer Service</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="li" data-tool="Settings">
+        <span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>
+        <b>Settings</b>
+        <svg class="rc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NAV BAWAH ================= -->
+<nav class="nav">
+  <div class="nav-frame"></div>
+  <button class="nb" data-tab="tabRoom"><span class="nb-ic n-room"></span><i>Room</i></button>
+  <button class="nb" data-tab="tabMoment"><span class="nb-ic n-moment"></span><i>Moment</i></button>
+  <button class="nb" data-tab="tabMessage"><span class="nb-ic n-msg"></span><i>Message</i><em id="nbBadge" class="nbadge hidden">0</em></button>
+  <button class="nb active" data-tab="tabMe"><span class="nb-ic n-me"></span><i>Me</i></button>
+</nav>
+
+</div>
+
+<!-- ================= LAYAR ROOM SUARA ================= -->
+<main id="room" class="roomscreen">
+  <div class="room-bg"></div>
   <header class="top">
     <button id="btnLeave" class="icon" aria-label="Keluar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
@@ -71,7 +180,7 @@
 
   <section class="stage">
     <div id="grid" class="grid"></div>
-    <p id="alone" class="alone">Kamu sendirian di room ini. Bagikan kode di atas agar teman bisa masuk.</p>
+    <p id="alone" class="alone">Kamu sendirian di room ini. Ketuk kode di atas untuk menyalin link undangan.</p>
   </section>
 
   <footer class="dock">
@@ -82,7 +191,6 @@
     <span id="status" class="status">menyiapkan...</span>
   </footer>
 
-  <!-- chat panel -->
   <aside id="chatPanel" class="chatpanel">
     <div class="chattop">
       <b>Chat</b>
@@ -93,14 +201,16 @@
     <div id="chatList" class="chatlist"></div>
     <form id="chatForm" class="chatform">
       <input id="chatInput" class="inp" placeholder="Tulis pesan..." maxlength="200" autocomplete="off">
-      <button class="btn primary send" type="submit">
+      <button class="btn gold send" type="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
       </button>
     </form>
   </aside>
 </main>
 
+<div id="toast" class="toast"></div>
+
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
