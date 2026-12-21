@@ -70,8 +70,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="voice-${{ github.run_number }}"
+          # Tag unik tiap build supaya tidak bentrok dengan rilis lama, dan
+          # selalu ditandai "latest" agar tautan unduh menunjuk versi terbaru.
+          TAG="voice-$(date +%Y%m%d-%H%M)-${{ github.run_number }}"
           gh release create "$TAG" "hasil/raps-voice-chat.apk" \
             --title "RAPS STAR VOICE $TAG" \
-            --notes "APK RAPS STAR VOICE CHAT (paket com.rapsstar.voicechat)." \
-            --latest || gh release upload "$TAG" "hasil/raps-voice-chat.apk" --clobber
+            --notes "APK RAPS STAR VOICE CHAT (paket com.rapsstar.voicechat), tersambung ke Firebase raps-star." \
+            --latest
