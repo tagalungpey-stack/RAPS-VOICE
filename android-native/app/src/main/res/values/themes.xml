@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar gelap ungu sesuai tema aplikasi, tanpa ActionBar. -->
+    <style name="Theme.RapsVoice" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#100D19</item>
+        <item name="android:navigationBarColor">#100D19</item>
+        <item name="android:windowBackground">#100D19</item>
+    </style>
+</resources>
