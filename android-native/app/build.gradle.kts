@@ -34,6 +34,13 @@ android {
 }
 
 dependencies {
+    // Firebase proyek raps-star: login, daftar room, kursi, dan pensinyalan suara.
+    implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-database")
+    implementation("com.google.firebase:firebase-firestore")
+    // Suara room real time antar HP (WebRTC), tanpa server.
+    implementation("io.github.webrtc-sdk:android:125.6422.07")
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
